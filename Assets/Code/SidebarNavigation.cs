@@ -22,6 +22,7 @@ public sealed class SidebarNavigation : MonoBehaviour
     private FlightResultsPage returnResults;
     private SeatSelectionPage returnSeats;
     private TripReviewPage tripReview;
+    private TravelShopPage shop;
     private PaymentPlaceholderPage paymentPage;
     private DemoBookingPages bookedTrips;
     private DemoBookingPages confirmationPage;
@@ -36,22 +37,20 @@ public sealed class SidebarNavigation : MonoBehaviour
     private string activeDraftId;
     private TripDraft.Step bookingStep;
     private float subtitleRightOffset;
-    private TextWrappingModes subtitleWrapping;
 
     private static readonly string[] Titles =
     {
-        "Search flight destinations", "Explore World", "My Trips", "Settings"
+        "Search", "Explore World", "My Cart", "Settings"
     };
 
     private static readonly string[] Subtitles =
     {
-        "LET'S FIND A TRIP", "DISCOVER DESTINATIONS", "YOUR TRIPS", "YOUR PREFERENCES"
+        "FLIGHTS · STAYS · RESTAURANTS · ACTIVITIES", "DISCOVER DESTINATIONS", "CHECKOUT · MY TRIPS", "YOUR PREFERENCES"
     };
 
     private void Awake()
     {
         subtitleRightOffset = headerSubtitle.rectTransform.offsetMax.x;
-        subtitleWrapping = headerSubtitle.textWrappingMode;
         for (int i = 0; i < buttons.Length; i++)
         {
             int pageIndex = i;
@@ -64,7 +63,7 @@ public sealed class SidebarNavigation : MonoBehaviour
     public TravelApp.Result SearchExploreDestination(string airportCode)
     {
         if (destinationSearch == null || !destinationSearch.TrySelectAirportDestination(airportCode))
-            return TravelApp.Result.Fail("This destination isn’t available in Search Flights yet. Choose another airport.");
+            return TravelApp.Result.Fail("This destination isn’t available in Search yet. Choose another airport.");
         // The same autocomplete selection path as suggestions/cards owns the destination.
         // No origin, dates, fares, flights, seats, or Explore simulation data are transferred.
         ShowPage(0);
@@ -72,11 +71,12 @@ public sealed class SidebarNavigation : MonoBehaviour
     }
 
     public void OpenSettings() => ShowPage(3);
-    public void OpenSavedTrips() => ShowPage(2);
+    public void OpenSavedTrips() { OpenCart();shop.ShowReceipts(); }
 
     private void HideAllPages()
     {
         profileMenu?.Close();
+        if(shop!=null) shop.gameObject.SetActive(false);
         if (savedTrips != null) savedTrips.gameObject.SetActive(false);
         foreach (var page in pages)
             page.SetActive(false);
@@ -101,6 +101,7 @@ public sealed class SidebarNavigation : MonoBehaviour
 
     private void ShowPage(int index)
     {
+        if(index==2 && shop!=null) { OpenCart();return; }
         HideAllPages();
         pages[index].SetActive(true);
         if (index == 2 && savedTrips != null) savedTrips.Refresh();
@@ -108,9 +109,7 @@ public sealed class SidebarNavigation : MonoBehaviour
 
         if(index==0) compactSearch?.Refresh();
         headerTitle.text = Titles[index];
-        SetSubtitleRightOffset(subtitleRightOffset);
-        headerSubtitle.textWrappingMode = subtitleWrapping;
-        headerSubtitle.text = Subtitles[index];
+        SetTripSubtitle(Subtitles[index]);
     }
 
     private void Start()
@@ -129,17 +128,18 @@ public sealed class SidebarNavigation : MonoBehaviour
         BuildOriginField(searchPage.transform);
         flightResults = CreateBookingPanel("Flight Results").AddComponent<FlightResultsPage>();
         flightResults.Build(datePage, () => ShowPage(0), ShowDateSelection);
+        flightResults.SetBookingOptions(TravelPreferences.Travelers, TravelPreferences.Cabin);
         seatPage = CreateBookingPanel("Seat Selection").AddComponent<SeatSelectionPage>();
         seatPage.Build(datePage, ReturnToFlightResults);
         flightResults.DepartureSelected += ShowSeatSelection;
-        seatPage.SeatsConfirmed += ContinueAfterDepartureSeats;
+        seatPage.SeatsConfirmed += AddOutboundSeatsToCart;
 
         returnResults = CreateBookingPanel("Return Flight Results").AddComponent<FlightResultsPage>();
         returnResults.Build(datePage, null, null, ShowSeatSelection);
         returnSeats = CreateBookingPanel("Return Seat Selection").AddComponent<SeatSelectionPage>();
         returnSeats.Build(datePage, ShowReturnResults);
         returnResults.DepartureSelected += ShowReturnSeats;
-        returnSeats.SeatsConfirmed += ShowTripReview;
+        returnSeats.SeatsConfirmed += AddReturnSeatsToCart;
         tripReview = CreateBookingPanel("Trip Review").AddComponent<TripReviewPage>();
         tripReview.Build(datePage, () => ShowPage(0), ShowDateSelection,
             ReturnToFlightResults, ShowSeatSelection, ShowReturnResults, ShowReturnSeats, ContinueToPayment);
@@ -148,17 +148,11 @@ public sealed class SidebarNavigation : MonoBehaviour
         bookedTrips = pages[2].AddComponent<DemoBookingPages>();
         bookedTrips.BuildBookedTrips(datePage, ShowConfirmation, ResumeDraft, StartNewTrip);
         savedTrips = pages[2].GetComponent<SavedTripsPage>();
-        buttons[2].GetComponentInChildren<TMP_Text>().text = "My Trips";
+        buttons[0].GetComponentInChildren<TMP_Text>().text = "Search";
+        buttons[2].GetComponentInChildren<TMP_Text>().text = "My Cart";
         confirmationPage = CreateBookingPanel("Booking Confirmation").AddComponent<DemoBookingPages>();
         confirmationPage.BuildConfirmation(datePage, () => ShowPage(2));
 
-        AddSaveAction(datePage.transform, 84, 802, TripDraft.Step.Dates);
-        AddSaveAction(flightResults.transform, 600, 199, TripDraft.Step.DepartureFlights);
-        AddSaveAction(seatPage.transform.Find("Seat viewport/Scrollable seat content"), 940, 880, TripDraft.Step.DepartureSeats);
-        AddSaveAction(returnResults.transform, 600, 199, TripDraft.Step.ReturnFlights);
-        AddSaveAction(returnSeats.transform.Find("Seat viewport/Scrollable seat content"), 940, 880, TripDraft.Step.ReturnSeats);
-        AddSaveAction(tripReview.transform, 780, 115, TripDraft.Step.Review);
-        AddSaveAction(paymentPage.transform, 330, 26, TripDraft.Step.Payment);
         datePage.DatesConfirmed += (departure,returning) =>
         {
             if(compactSearch!=null && compactSearch.IsCalendarOpen) compactSearch.CloseCalendar();
@@ -167,7 +161,18 @@ public sealed class SidebarNavigation : MonoBehaviour
         compactSearch=searchPage.AddComponent<CompactFlightSearch>();
         compactSearch.Build(datePage,flightResults,originSearch,destinationSearch,()=>HasValidRoute,
             ()=>ShowFlightResults(datePage.Departure.Value,datePage.Return));
-        AddSaveAction(compactSearch.SearchSurface,1214,20,TripDraft.Step.Search);
+        shop=CreateBookingPanel("Travel Shop").AddComponent<TravelShopPage>();
+        shop.Build(datePage,TravelApp.TravelAppRuntime.Instance.Services);
+        pages[3].AddComponent<TravelSettingsPage>().Build(datePage);
+        shop.ViewChanged += title => {headerTitle.text=title;SetTripSubtitle(title=="Search"?"FLIGHTS · STAYS · RESTAURANTS · ACTIVITIES":"CHECKOUT · MY TRIPS");};
+        shop.FlightSearchRequested += ()=>ShowPage(0);
+        var searchTabs=datePage.Shape("Search categories",pages[0].transform,40,24,1416,52,Color.clear);
+        TravelShopPage.BuildSearchTabs(datePage,searchTabs,()=>ShowPage(0),OpenCategory);
+        var flightTab=searchTabs.Find("Search category Flights").GetComponent<UnityEngine.UI.Button>();
+        flightTab.targetGraphic.color=new Color32(47,80,247,255);flightTab.GetComponentInChildren<TMP_Text>().color=Color.white;
+        searchTabs.SetAsFirstSibling();
+        if(exploreSelector!=null) pages[1].AddComponent<ProductMapExplorer>().Build(datePage,TravelApp.TravelAppRuntime.Instance.Services.Catalog,OpenProduct);
+
     }
 
     private void BuildOriginField(Transform searchPage)
@@ -209,6 +214,7 @@ public sealed class SidebarNavigation : MonoBehaviour
         if (!HasValidRoute)
             return;
 
+        shop?.SetFlightFollowUp(null,null);
         bookingOrigin = originSearch.SelectedDestination;
         bookingDestination = destinationSearch.SelectedDestination;
         departureDate = departure;
@@ -243,18 +249,33 @@ public sealed class SidebarNavigation : MonoBehaviour
         seatPage.ShowBooking(bookingOrigin, bookingDestination, departureDate, returnDate, flightResults);
     }
 
-    private void ContinueAfterDepartureSeats()
+    private void AddOutboundSeatsToCart()
     {
-        if (returnDate.HasValue)
+        if(!IsCompleteLeg(CurrentSeatBooking,bookingOrigin,bookingDestination,departureDate,flightResults))
+        {seatPage.ShowCartError("Choose seats for every traveler and flight segment.");return;}
+        var result=TravelApp.TravelAppRuntime.Instance.Services.Cart.AddFlight(new PaymentBooking(CurrentSeatBooking,null));
+        if(!result.success){seatPage.ShowCartError(result.message);return;}
+        if(returnDate.HasValue)
         {
-            returnResults.CopyBookingOptions(flightResults);
-            returnResults.ShowTrip(ReturnRoute, FormatDate(returnDate.Value), returnDate.Value);
-            ShowReturnResults();
+            var returningDate=returnDate.Value;var expectedOrigin=bookingOrigin;var expectedDestination=bookingDestination;
+            shop.SetFlightFollowUp("Add return flight · "+FormatDate(returningDate),()=>
+            {
+                // The return prompt belongs to the current search only.
+                if(returnDate!=returningDate||bookingOrigin!=expectedOrigin||bookingDestination!=expectedDestination)return;
+                returnResults.CopyBookingOptions(flightResults);
+                returnResults.ShowTrip(ReturnRoute,FormatDate(returningDate),returningDate);ShowReturnResults();
+            });
         }
-        else
-        {
-            ShowTripReview();
-        }
+        else shop.SetFlightFollowUp(null,null);
+        OpenCart();shop.SetStatus(result.message+(returnDate.HasValue?" Add a return flight below to complete your round trip.":""));
+    }
+    private void AddReturnSeatsToCart()
+    {
+        if(!returnDate.HasValue||!IsCompleteLeg(CurrentReturnSeatBooking,bookingDestination,bookingOrigin,returnDate.Value,returnResults))
+        {returnSeats.ShowCartError("Choose seats for every traveler and return segment.");return;}
+        var result=TravelApp.TravelAppRuntime.Instance.Services.Cart.AddFlight(new PaymentBooking(CurrentReturnSeatBooking,null));
+        if(!result.success){returnSeats.ShowCartError(result.message);return;}
+        shop.SetFlightFollowUp(null,null);OpenCart();shop.SetStatus(result.message);
     }
 
     private string OutboundRoute => bookingOrigin + " → " + bookingDestination;
@@ -316,14 +337,35 @@ public sealed class SidebarNavigation : MonoBehaviour
         // Reuse an unchanged handoff, including after Back/sidebar navigation, so payment is idempotent.
         if (paymentBooking == null || !paymentBooking.Matches(outbound, inbound))
             paymentBooking = new PaymentBooking(outbound, inbound);
-        HideAllPages();
-        paymentPage.gameObject.SetActive(true);
-        paymentPage.ShowBooking(paymentBooking);
-        bookingStep = TripDraft.Step.Payment;
-        tripReview.gameObject.SetActive(false);
-        headerTitle.text = "Payment";
-        SetTripSubtitle(OutboundRoute.ToUpperInvariant() + "  ·  " + travelDates);
+        var result=TravelApp.TravelAppRuntime.Instance.Services.Cart.AddFlight(paymentBooking,activeDraftId);
+        if (!result.success)
+        {
+            tripReview.SetConfirmationError(result.message);
+            return false;
+        }
+        activeDraftId = null;
+        OpenCart();
+        shop.SetStatus(result.message);
         return true;
+    }
+
+    public void OpenCatalog() => OpenCategory(ProductType.Hotel);
+    public void OpenCategory(ProductType type)
+    {
+        HideAllPages();shop.gameObject.SetActive(true);shop.ShowCategory(type);
+    }
+    public void OpenProduct(Product product)
+    {
+        HideAllPages();shop.gameObject.SetActive(true);shop.ShowProduct(product);
+    }
+    public void OpenReceipt(TravelApp.JourneyReceipt receipt)
+    {
+        OpenCart();shop.ShowReceipt(receipt);
+    }
+    public void OpenCart()
+    {
+        HideAllPages();shop.gameObject.SetActive(true);headerTitle.text="My Cart";
+        SetTripSubtitle("ONE CART · ONE SIMULATED PAYMENT");shop.ShowCart();
     }
 
     private void CompleteDemoPayment(PaymentBooking booking)
@@ -344,24 +386,6 @@ public sealed class SidebarNavigation : MonoBehaviour
         SetTripSubtitle("BOOKING · " + booking.Reference);
         confirmationPage.gameObject.SetActive(true);
         confirmationPage.ShowConfirmation(booking);
-    }
-
-    private void AddSaveAction(Transform parent, float x, float y, TripDraft.Step step)
-    {
-        var button = datePage.Control("Save for Later", parent, x, y, 210, 46, "Save for Later",
-            new Color32(235, 240, 255, 255), new Color32(47, 80, 247, 255), 19, 2);
-        button.onClick.AddListener(() =>
-        {
-            var result = SaveActiveDraft(step);
-            button.GetComponentInChildren<TMP_Text>().text = result.success ? "Saved for later" : "Could not save";
-            StartCoroutine(ResetSaveLabel(button));
-        });
-    }
-
-    private System.Collections.IEnumerator ResetSaveLabel(UnityEngine.UI.Button button)
-    {
-        yield return new WaitForSecondsRealtime(2);
-        if (button != null) button.GetComponentInChildren<TMP_Text>().text = "Save for Later";
     }
 
     public TravelApp.Result SaveActiveDraft() => SaveActiveDraft(bookingStep);
@@ -413,6 +437,7 @@ public sealed class SidebarNavigation : MonoBehaviour
 
     public void StartNewTrip()
     {
+        shop?.SetFlightFollowUp(null,null);
         activeDraftId = null;
         paymentBooking = null;
         originSearch.RestoreSelection(DefaultOrigin, DefaultOrigin,"JFK");
@@ -420,8 +445,8 @@ public sealed class SidebarNavigation : MonoBehaviour
         datePage.RestoreDates(null, null, false);
         bookingOrigin = bookingDestination = null;
         departureDate = default; returnDate = null; travelDates = "";
-        flightResults.ShowTrip("", ""); flightResults.RestoreOptions(1, "Economy", null);
-        returnResults.ShowTrip("", ""); returnResults.RestoreOptions(1, "Economy", null);
+        flightResults.ShowTrip("", ""); flightResults.RestoreOptions(TravelPreferences.Travelers, TravelPreferences.Cabin, null);
+        returnResults.ShowTrip("", ""); returnResults.RestoreOptions(TravelPreferences.Travelers, TravelPreferences.Cabin, null);
         seatPage.ClearBooking(); returnSeats.ClearBooking();
         ShowPage(0);
     }

@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ef013c2d4dac04a448bb6a7811e4e3f0, type: 3}
+  m_Name: OrlandoGardenHotel
+  m_EditorClassIdentifier: 
+  id: "9d36d50009074d419b49a7d4ecd93f79"
+  productName: "Orlando Garden Hotel"
+  description: "A comfortable base for exploring Orlando. Price is per room per night."
+  productType: 0
+  location: "Orlando, Florida"
+  price: 129
+  priceUnit: 2
+  rating: 4.5
+  available: 1
+  productImage: {fileID: 0}
+  startDate:
+    year: 2026
+    month: 1
+    day: 1
+  endDate:
+    year: 2035
+    month: 12
+    day: 31
+  showOnMap: 1
+  latitude: 28.5383
+  longitude: -81.3792
+  mapLocationNote: Approximate demo location; confirm venue details before real travel.
+  categoryLabel: "Hotel"
+  features:
+  - "Wi-Fi"
+  - "Pool"
+  - "Family friendly"
+  mealType: ""
+  difficulty: ""
+  durationMinutes: 0
+  bookingOptions:
+  - name: "Standard room"
+    surchargePerUnit: 0
+  - name: "Family room"
+    surchargePerUnit: 40
+  startTimes: []

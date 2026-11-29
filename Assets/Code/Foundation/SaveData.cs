@@ -12,6 +12,8 @@ namespace TravelApp
     [Serializable] public sealed class AccountData
     {
         public string username, email, salt, passwordHash;
+        public List<JourneyCartLine> journeyCart = new List<JourneyCartLine>();
+        public List<JourneyReceipt> journeyReceipts = new List<JourneyReceipt>();
         public List<CartItem> cart = new List<CartItem>();
         public List<BookingData> bookings = new List<BookingData>();
     }

@@ -30,3 +30,23 @@ MonoBehaviour:
     year: 2027
     month: 12
     day: 31
+  showOnMap: 1
+  latitude: 28.5383
+  longitude: -81.3792
+  mapLocationNote: Approximate demo location; confirm venue details before real travel.
+  categoryLabel: "American"
+  features:
+  - "Vegetarian"
+  - "Family friendly"
+  mealType: "Dinner"
+  difficulty: ""
+  durationMinutes: 90
+  bookingOptions:
+  - name: "Indoor table"
+    surchargePerUnit: 0
+  - name: "Patio table"
+    surchargePerUnit: 0
+  startTimes:
+  - "17:00"
+  - "18:30"
+  - "20:00"

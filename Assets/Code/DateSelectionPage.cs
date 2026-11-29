@@ -14,6 +14,8 @@ public sealed class DateSelectionPage : MonoBehaviour
     private static readonly Color Background = new Color32(245, 247, 250, 255);
     private static readonly Color Border = new Color32(220, 228, 240, 255);
 
+    private bool productDates;
+    private string startLabel="departure",endLabel="return";
     private Sprite rounded;
     private Texture2D roundedTexture;
     private TMP_Text destinationLabel;
@@ -123,6 +125,13 @@ public sealed class DateSelectionPage : MonoBehaviour
         RefreshCalendar(); RefreshSelectedDates();
     }
 
+    internal void ConfigureProductDates(bool stay)
+    {
+        productDates=true;startLabel=stay?"check-in":"visit";endLabel="check-out";
+        transform.Find("Trip summary/Surface/Trip type").gameObject.SetActive(false);
+        transform.Find("Trip summary/Surface/Selected trip").GetComponent<TMP_Text>().text="YOUR DATES";
+        RefreshCalendar();RefreshSelectedDates();
+    }
     internal void ConfigureDateEstimates(Func<DateTime,int?> provider)
     { estimateDateFare=provider; RefreshCalendar(); }
     internal void RefreshDateEstimates() => RefreshCalendar();
@@ -131,7 +140,7 @@ public sealed class DateSelectionPage : MonoBehaviour
     {
         monthLabel.text=displayedMonth.ToString("MMMM yyyy",CultureInfo.InvariantCulture);
         secondMonthLabel.text=displayedMonth.AddMonths(1).ToString("MMMM yyyy",CultureInfo.InvariantCulture);
-        selectionHint.text=ChoosingReturn ? "Choose return date" : "Choose departure date";
+        selectionHint.text="Choose "+(ChoosingReturn?endLabel:startLabel)+" date";
         for(int i=0;i<84;i++)
         {
             DateTime month=displayedMonth.AddMonths(i/42);
@@ -145,7 +154,7 @@ public sealed class DateSelectionPage : MonoBehaviour
             (!ChoosingReturn || cellDates[index]>departureDate)).Select(price=>price.Value).OrderBy(price=>price).ToArray();
         int threshold=prices.Length>0 ? prices[(prices.Length-1)/4] : 0;
         bool hasPrices=estimatedFares.Any(price=>price.HasValue);
-        fareNote.text=hasPrices ? "Estimated one-way fares per traveler · USD. Not live or guaranteed; flight-result prices may differ." :
+        fareNote.text=productDates?"Choose dates within the listing’s availability.":hasPrices ? "Estimated one-way fares per traveler · USD. Not live or guaranteed; flight-result prices may differ." :
             "Choose From and To to see estimated date fares.";
         cheaperLegend.SetActive(hasPrices);
         for(int i=0;i<84;i++)
@@ -154,7 +163,7 @@ public sealed class DateSelectionPage : MonoBehaviour
             DateTime date=cellDates[i].Value;
             bool endpoint=date==departureDate || date==returnDate;
             bool inRange=departureDate.HasValue && returnDate.HasValue && date>departureDate && date<returnDate;
-            bool selectable=!ChoosingReturn || date>departureDate;
+            bool selectable=(!ChoosingReturn || date>departureDate) && (!productDates || date>=DateTime.Today);
             dayButtons[i].interactable=selectable;
             dayButtons[i].targetGraphic.color=endpoint ? Blue : inRange ? PaleBlue : Color.white;
             dayLabels[i].text=date.Day.ToString(CultureInfo.InvariantCulture);
@@ -174,7 +183,7 @@ public sealed class DateSelectionPage : MonoBehaviour
         confirmButton.GetComponentInChildren<TMP_Text>().color=confirmButton.interactable ? Color.white : Muted;
         if (!departureDate.HasValue)
         {
-            selectedDatesLabel.text = "Select a departure date";
+            selectedDatesLabel.text = "Select a "+startLabel+" date";
             return;
         }
 
@@ -182,7 +191,7 @@ public sealed class DateSelectionPage : MonoBehaviour
         string departure = departureDate.Value.ToString(format, CultureInfo.InvariantCulture);
         selectedDatesLabel.text = returnDate.HasValue
             ? departure + " – " + returnDate.Value.ToString(format, CultureInfo.InvariantCulture)
-            : oneWay ? departure + " · One way" : departure + " – Select return";
+            : oneWay ? departure + (productDates?"":" · One way") : departure + " – Select "+endLabel;
     }
 
     private void ConfirmDates()

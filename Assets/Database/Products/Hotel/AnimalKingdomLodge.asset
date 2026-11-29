@@ -29,3 +29,21 @@ MonoBehaviour:
     year: 2027
     month: 8
     day: 1
+  showOnMap: 1
+  latitude: 28.5383
+  longitude: -81.3792
+  mapLocationNote: Approximate demo location; confirm venue details before real travel.
+  categoryLabel: "Lodge"
+  features:
+  - "Wi-Fi"
+  - "Pool"
+  - "Family friendly"
+  mealType: ""
+  difficulty: ""
+  durationMinutes: 0
+  bookingOptions:
+  - name: "Standard room"
+    surchargePerUnit: 0
+  - name: "Savanna-view room"
+    surchargePerUnit: 60
+  startTimes: []

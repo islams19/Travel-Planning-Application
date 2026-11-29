@@ -63,8 +63,8 @@ public sealed class SharedProfileMenu : MonoBehaviour
             .onClick.AddListener(ShowProfile);
         style.Control("Settings", actions.transform, 18, 173, 344, 49, "Settings", Pale, Ink, 20, 2)
             .onClick.AddListener(navigation.OpenSettings);
-        style.Control("Saved Trips", actions.transform, 18, 231, 344, 49, "My Trips", Pale, Ink, 20, 2)
-            .onClick.AddListener(navigation.OpenSavedTrips);
+        style.Control("Saved Trips", actions.transform, 18, 231, 344, 49, "My Cart", Pale, Ink, 20, 2)
+            .onClick.AddListener(navigation.OpenCart);
         var signOut = style.Control("Sign Out", actions.transform, 18, 300, 344, 49, "Sign Out", Color.white,
             new Color32(166, 51, 67, 255), 20, 2);
         signOutLabel = signOut.GetComponentInChildren<TMP_Text>();

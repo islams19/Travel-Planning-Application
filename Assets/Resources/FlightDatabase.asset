@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4fb6809c5a1b4067acf196fb27552519, type: 3}
+  m_Name: FlightDatabase
+  m_EditorClassIdentifier: 
+  flights:
+  - {fileID: 11400000, guid: 5fa9d00fdb324611a312d92ec8f64726, type: 2}
+  - {fileID: 11400000, guid: 336fcdacf87548e3a34c5fb625438539, type: 2}
+  - {fileID: 11400000, guid: 82b0c6ce6a3246e9b6e8f29e658c647e, type: 2}
+  - {fileID: 11400000, guid: 92ca3c24089d4d26a8f420b370cb931e, type: 2}
+  - {fileID: 11400000, guid: e097407a7c8e4f02906f45e754b922d9, type: 2}
+  - {fileID: 11400000, guid: 7f1a0d5c47fb4303b6b93f08f0c6423b, type: 2}
+  - {fileID: 11400000, guid: 4c222ca6a8944a0e8cb733e3a30ac783, type: 2}
+  - {fileID: 11400000, guid: 631bc983a4b04672bc9107f7fd96dac7, type: 2}
+  - {fileID: 11400000, guid: 90b522f1cbc444a18eb52c97e60659c7, type: 2}
+  - {fileID: 11400000, guid: e35ea1b5049145158afdb8dd7fcdb3df, type: 2}
+  - {fileID: 11400000, guid: 37e6f7eed8fa419ca7069f0144fcea4a, type: 2}
+  - {fileID: 11400000, guid: 2ab26072aa24479f8f7330faa7d43ac3, type: 2}
+  cabins:
+  - {fileID: 11400000, guid: aaffcc66ab4e4b93b6bdb82b32d33b78, type: 2}
+  - {fileID: 11400000, guid: 8356381b857d43b4ae235cf1829a996c, type: 2}
+  - {fileID: 11400000, guid: 0aeb1d6742d94b69b09fb0c1514b5abf, type: 2}
+  - {fileID: 11400000, guid: 714c84e6007f4e24b72b9275db34a4d9, type: 2}

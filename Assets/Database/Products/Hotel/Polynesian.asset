@@ -29,3 +29,21 @@ MonoBehaviour:
     year: 2027
     month: 12
     day: 31
+  showOnMap: 1
+  latitude: 28.5383
+  longitude: -81.3792
+  mapLocationNote: Approximate demo location; confirm venue details before real travel.
+  categoryLabel: "Resort"
+  features:
+  - "Wi-Fi"
+  - "Pool"
+  - "Beach access"
+  mealType: ""
+  difficulty: ""
+  durationMinutes: 0
+  bookingOptions:
+  - name: "Standard room"
+    surchargePerUnit: 0
+  - name: "Lagoon-view room"
+    surchargePerUnit: 65
+  startTimes: []

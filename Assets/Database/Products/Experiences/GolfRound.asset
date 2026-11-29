@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ef013c2d4dac04a448bb6a7811e4e3f0, type: 3}
+  m_Name: GolfRound
+  m_EditorClassIdentifier: 
+  id: "e49c282633a647a2bb1e96029102d7ad"
+  productName: "Golf Day Pass"
+  description: "An illustrative 18-hole golf outing. Price is per golfer."
+  productType: 3
+  location: "Orlando, Florida"
+  price: 85
+  priceUnit: 1
+  rating: 4.5
+  available: 1
+  productImage: {fileID: 0}
+  startDate:
+    year: 2026
+    month: 1
+    day: 1
+  endDate:
+    year: 2035
+    month: 12
+    day: 31
+  showOnMap: 1
+  latitude: 28.5383
+  longitude: -81.3792
+  mapLocationNote: Approximate demo location; confirm venue details before real travel.
+  categoryLabel: "Golf"
+  features:
+  - "Equipment available"
+  - "Outdoor"
+  mealType: ""
+  difficulty: "Moderate"
+  durationMinutes: 240
+  bookingOptions:
+  - name: "Walking round"
+    surchargePerUnit: 0
+  - name: "Round with cart"
+    surchargePerUnit: 20
+  startTimes:
+  - "08:00"
+  - "10:00"
+  - "13:00"

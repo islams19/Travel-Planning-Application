@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 327f4ef8f7824e8d8dafef485a623dbb, type: 3}
+  m_Name: B6-110
+  m_EditorClassIdentifier: 
+  id: "B6-110"
+  airlineCode: "B6"
+  airlineName: "JetBlue"
+  departure: "12:10 PM"
+  economyFare: 199
+  scheduleNumber: 10
+  stops: 2
+  durationFactor: 1.12
+  layoverMinutes: 75
+  carryOnIncluded: 1
+  checkedBagsIncluded: 1
+  checkedBagFee: 40
+  shortHaulAircraft: "Airbus A320"
+  longHaulAircraft: "Boeing 787-9"
+  departureTerminal: "Terminal 2 (demo)"
+  arrivalTerminal: "Terminal 3 (demo)"
+  wifiAvailable: 1

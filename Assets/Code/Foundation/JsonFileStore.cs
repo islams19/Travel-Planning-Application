@@ -39,12 +39,17 @@ namespace TravelApp
             {
                 if (a == null || string.IsNullOrWhiteSpace(a.username) || !names.Add(a.username.Trim()) || a.cart == null || a.bookings == null ||
                     !string.IsNullOrEmpty(a.passwordHash) && string.IsNullOrEmpty(a.salt)) return false;
+                if(a.journeyCart!=null && a.journeyCart.Exists(i=>!ValidCartLine(i)))return false;
+                if(a.journeyReceipts!=null && a.journeyReceipts.Exists(r=>r==null || string.IsNullOrEmpty(r.id) || r.items==null || r.items.Exists(i=>!ValidCartLine(i))))return false;
                 if (a.cart.Exists(i => i == null || string.IsNullOrEmpty(i.productId) || !ProductQuery.Date(i.startDate, out _) || !ProductQuery.Date(i.endDate, out _))) return false;
                 foreach (var b in a.bookings)
                     if (b == null || string.IsNullOrEmpty(b.id) || b.items == null || b.items.Exists(i => i == null || string.IsNullOrEmpty(i.productId) || i.priceCents < 0)) return false;
             }
             return !data.reviews.Exists(r => r == null || string.IsNullOrEmpty(r.productId) || string.IsNullOrEmpty(r.username) || r.rating < 1 || r.rating > 5);
         }
+        static bool ValidCartLine(JourneyCartLine line) => line!=null && !string.IsNullOrEmpty(line.id) &&
+            line.unitCents>=0 && line.unitCents<=100000000 && line.quantity>=1 && line.quantity<=6 && line.units>=1 && line.units<=365 &&
+            ProductQuery.Date(line.startDate,out _) && ProductQuery.Date(line.endDate,out _);
         public void Save(SaveData data)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path)));

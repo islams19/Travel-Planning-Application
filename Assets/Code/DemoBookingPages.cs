@@ -28,7 +28,7 @@ public sealed class DemoBookingPages : MonoBehaviour
         confirmationText.textWrappingMode = TextWrappingModes.Normal;
         ItineraryScroll.Wrap(confirmationText);
         style.Control("View Booked Trips", panel, 36, 610, 320, 60,
-            "View My Trips", Blue, Color.white, 22).onClick.AddListener(() => viewTrips());
+            "View My Cart", Blue, Color.white, 22).onClick.AddListener(() => viewTrips());
     }
 
     public void BuildBookedTrips(DateSelectionPage dateStyle, Action<CompletedDemoBooking> open,

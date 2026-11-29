@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ef013c2d4dac04a448bb6a7811e4e3f0, type: 3}
+  m_Name: ReefSnorkeling
+  m_EditorClassIdentifier: 
+  id: "96a2d9fc081a45118869e3c286718f0d"
+  productName: "Guided Reef Snorkeling"
+  description: "A guided snorkeling outing with equipment included. Price is per participant."
+  productType: 3
+  location: "Key Largo, Florida"
+  price: 69
+  priceUnit: 1
+  rating: 4.5
+  available: 1
+  productImage: {fileID: 0}
+  startDate:
+    year: 2026
+    month: 1
+    day: 1
+  endDate:
+    year: 2035
+    month: 12
+    day: 31
+  showOnMap: 1
+  latitude: 25.0865
+  longitude: -80.4473
+  mapLocationNote: Approximate demo location; confirm venue details before real travel.
+  categoryLabel: "Water sports"
+  features:
+  - "Equipment included"
+  - "Guide included"
+  mealType: ""
+  difficulty: "Moderate"
+  durationMinutes: 150
+  bookingOptions:
+  - name: "Group tour"
+    surchargePerUnit: 0
+  - name: "Small-group tour"
+    surchargePerUnit: 25
+  startTimes:
+  - "09:00"
+  - "12:00"
+  - "15:00"

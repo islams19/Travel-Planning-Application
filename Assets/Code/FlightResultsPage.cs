@@ -44,8 +44,7 @@ public sealed class FlightResultsPage : MonoBehaviour
     private int? lowestVisibleFare;
     private int durationFilter;
     private int sort;
-    private static readonly string[] Cabins = { "Economy", "Premium Economy", "Business", "First" };
-    private static readonly float[] CabinFareMultipliers = { 1f, 1.35f, 2.2f, 3.25f };
+    private static string[] Cabins => TravelApp.FlightDatabase.Load().cabins.Select(c=>c.displayName).ToArray();
     private static readonly string[] SortOptions = { "Cheapest", "Shortest", "Earliest departure" };
     private readonly List<Flight> flights = new List<Flight>();
 
@@ -145,12 +144,12 @@ public sealed class FlightResultsPage : MonoBehaviour
         readonly int layoverMinutes;
         readonly int scheduleIndex;
 
-        internal Flight(string code, string airline, string departure, int price, int index, int stops=0, float factor=1f, int layover=80)
+        internal Flight(TravelApp.FlightDefinition record)
         {
-            Code=code; Airline=airline; Price=price; scheduleIndex=index; Id=code+"-"+(100+index);
-            stopCount=stops; durationFactor=factor; layoverMinutes=layover;
-            Baggage = new BaggageAllowance(true, index % 3 == 1 ? 1 : 0, index % 3 == 2 ? 0 : 35 + index % 3 * 5);
-            DepartureTime=DateTime.ParseExact(departure,"h:mm tt",CultureInfo.InvariantCulture).TimeOfDay;
+            Code=record.airlineCode; Airline=record.airlineName; Price=record.economyFare; scheduleIndex=record.scheduleNumber; Id=record.id;
+            stopCount=record.stops; durationFactor=record.durationFactor; layoverMinutes=record.layoverMinutes;
+            Baggage=new BaggageAllowance(record.carryOnIncluded,record.checkedBagsIncluded,record.checkedBagFee);
+            DepartureTime=DateTime.ParseExact(record.departure,"h:mm tt",CultureInfo.InvariantCulture).TimeOfDay;
         }
 
         internal void ConfigureRoute(TravelApp.FlightMap.FlightLocation from, TravelApp.FlightMap.FlightLocation to,DateTime travelDate)
@@ -192,18 +191,9 @@ public sealed class FlightResultsPage : MonoBehaviour
 
     private static IEnumerable<Flight> CreateSchedule()
     {
-        yield return new Flight("B6","JetBlue","8:30 PM",189,0);
-        yield return new Flight("DL","Delta Air Lines","6:00 AM",249,1);
-        yield return new Flight("AA","American Airlines","2:15 PM",312,2);
-        yield return new Flight("UA","United Airlines","11:00 AM",425,3);
-        yield return new Flight("B6","JetBlue","7:10 AM",218,4,1,1f,80);
-        yield return new Flight("DL","Delta Air Lines","9:20 AM",279,5,0,.94f);
-        yield return new Flight("AA","American Airlines","5:40 AM",168,6,1,1.04f,95);
-        yield return new Flight("UA","United Airlines","5:35 PM",238,7,1,.98f,65);
-        yield return new Flight("DL","Delta Air Lines","10:25 PM",289,8,1,1.07f,110);
-        yield return new Flight("AA","American Airlines","7:45 PM",359,9,0,1.08f);
-        yield return new Flight("B6","JetBlue","12:10 PM",199,10,2,1.12f,75);
-        yield return new Flight("UA","United Airlines","8:00 AM",460,11,1,.95f,55);
+        foreach(var record in TravelApp.FlightDatabase.Load().flights)
+            if(record!=null) yield return new Flight(record);
+
     }
 
     public static int ExpectedSegments(string itineraryId) => CreateSchedule().FirstOrDefault(f=>f.Id==itineraryId)?.ExpectedSegmentCount ?? 1;
@@ -508,7 +498,7 @@ public sealed class FlightResultsPage : MonoBehaviour
         BookingOptionsChanged?.Invoke();
     }
 
-    internal int AdjustFare(int economyFare) => Mathf.RoundToInt(economyFare * CabinFareMultipliers[cabin]);
+    internal int AdjustFare(int economyFare) => Mathf.RoundToInt(economyFare * TravelApp.FlightDatabase.Load().cabins[cabin].fareMultiplier);
     private int FareFor(Flight flight) => AdjustFare(flight.Price);
 
     private void RefreshResults()

@@ -149,7 +149,7 @@ public sealed class SeatSelectionPage : MonoBehaviour
         SummaryText("Seat fee", summary, 213, 19, false).text = "Seat fee: included";
         total = SummaryText("Estimated total", summary, 254, 24, true);
         confirm = style.Control("Confirm Seat", summary, 32, 310, 468, 64,
-            "Confirm Seat / Continue", Blue, Color.white, 22);
+            "Add to Cart", Blue, Color.white, 22);
         confirm.transition = Selectable.Transition.ColorTint;
         var colors = confirm.colors;
         colors.disabledColor = new Color32(150, 160, 188, 255);
@@ -175,6 +175,7 @@ public sealed class SeatSelectionPage : MonoBehaviour
         }
 
         var booking = CurrentBooking;
+        confirm.GetComponentInChildren<TMP_Text>().text = "Add to Cart";
         RefreshSegmentInformation();
         fare.text = $"{booking.Cabin}  ·  ${booking.FarePerTraveler:N0} per traveler";
         total.text = $"Estimated total  ·  ${booking.FarePerTraveler * booking.PassengerCount:N0} USD";
@@ -220,7 +221,7 @@ public sealed class SeatSelectionPage : MonoBehaviour
         }
         float shift=count>1 ? 64 : 0;
         var content=scroll.content;
-        foreach(var pair in new[]{("Seat map panel",105f),("Flight summary",105f),("Seat summary",386f),("Save for Later",880f)})
+        foreach(var pair in new[]{("Seat map panel",105f),("Flight summary",105f),("Seat summary",386f)})
         {
             var rect=content.Find(pair.Item1) as RectTransform;
             if(rect!=null) rect.anchoredPosition=new Vector2(rect.anchoredPosition.x,-pair.Item2-shift);
@@ -319,6 +320,7 @@ public sealed class SeatSelectionPage : MonoBehaviour
     private void RefreshSeats()
     {
         var booking = CurrentBooking;
+        confirm.GetComponentInChildren<TMP_Text>().text = "Add to Cart";
         RefreshSegmentInformation();
         instruction.text = (booking.Flight.Stops>0 ? $"Segment {activeSegment+1} of {booking.SegmentSeats.Count} · " : "")+$"Choose a seat for traveler {activeTraveler + 1} of {booking.PassengerCount}.";
         foreach (var seat in seats)
@@ -348,6 +350,8 @@ public sealed class SeatSelectionPage : MonoBehaviour
             ? "Seats confirmed for this booking."
             : $"{booking.AssignedSeatCount} of {booking.PassengerCount*booking.SegmentSeats.Count} seats assigned";
     }
+
+    public void ShowCartError(string message) => status.text = message;
 
     private void ConfirmSeats()
     {

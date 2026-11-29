@@ -30,7 +30,7 @@ public sealed class CompactFlightSearch : MonoBehaviour
     {
         focusOrder=gameObject.AddComponent<KeyboardFocusOrder>();
         calendar=style; options=results; origin=from; destination=to; validRoute=routeIsValid; submit=searchFlights;
-        surface=style.Panel("Trip search",transform,40,28,1456,200);
+        surface=style.Panel("Trip search",transform,40,104,1456,200);
         tripType=style.Control("Search trip type",surface,20,20,184,40,"",Pale,Blue,19,2);
         travelers=style.Control("Search travelers",surface,224,20,178,40,"",Pale,Blue,19,2);
         cabin=style.Control("Search cabin",surface,424,20,244,40,"",Pale,Blue,19,2);
@@ -63,9 +63,9 @@ public sealed class CompactFlightSearch : MonoBehaviour
             return estimate.HasValue ? options.AdjustFare(estimate.Value) : (int?)null;
         });
         var popular=transform.Find("popular_destinations") as RectTransform;
-        if(popular!=null) popular.anchoredPosition=new Vector2(popular.anchoredPosition.x,-280);
+        if(popular!=null) popular.anchoredPosition=new Vector2(popular.anchoredPosition.x,-356);
         var cards=transform.Find("Scroll View") as RectTransform;
-        if(cards!=null) { cards.anchorMin=Vector2.zero; cards.anchorMax=Vector2.one; cards.offsetMin=new Vector2(20,30); cards.offsetMax=new Vector2(0,-318); }
+        if(cards!=null) { cards.anchorMin=Vector2.zero; cards.anchorMax=Vector2.one; cards.offsetMin=new Vector2(20,30); cards.offsetMax=new Vector2(0,-394); }
         origin.ContinuationChanged+=RouteChanged; destination.ContinuationChanged+=RouteChanged;
         origin.SuggestionsOpened+=CloseMenu; destination.SuggestionsOpened+=CloseMenu;
         options.BookingOptionsChanged+=Refresh; calendar.DatesChanged+=Refresh;

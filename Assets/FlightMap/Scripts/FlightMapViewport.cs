@@ -15,6 +15,17 @@ namespace TravelApp.FlightMap
         Vector2 dragStart;
         Vector2 contentStart;
 
+        public readonly struct ViewState
+        {
+            public readonly float Zoom; public readonly Vector2 Position;
+            public ViewState(float zoom,Vector2 position) {Zoom=zoom;Position=position;}
+        }
+        public ViewState CaptureView() => new ViewState(zoom,mapContent.anchoredPosition);
+        public void RestoreView(ViewState state)
+        {
+            zoom=Mathf.Clamp(state.Zoom,MinimumZoom,maximumZoom);mapContent.localScale=Vector3.one*zoom;
+            mapContent.anchoredPosition=state.Position;ClampPosition();
+        }
         public float Zoom => zoom;
         public RectTransform ViewportRect => viewport;
         public RectTransform ContentRect => mapContent;

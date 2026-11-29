@@ -51,9 +51,9 @@ public sealed class SavedTripsPage : MonoBehaviour
         if(content==null)return;
         foreach(Transform child in content){child.gameObject.SetActive(false);Destroy(child.gameObject);}
         var runtime=TravelAppRuntime.Instance;
-        var drafts=runtime.Services.DraftTrips;var paid=runtime.CompletedFlights;
+        var drafts=runtime.Services.DraftTrips;var paid=runtime.CompletedFlights;var orders=runtime.Services.Cart.History;
         int incomplete=drafts.Count(d=>!d.NeedsPayment), needsPayment=drafts.Count(d=>d.NeedsPayment);
-        string[] labels={$"All trips ({drafts.Count+paid.Count})",$"Incomplete ({incomplete})",$"Needs Payment ({needsPayment})",$"Paid ({paid.Count})"};
+        string[] labels={$"All trips ({drafts.Count+paid.Count+orders.Count})",$"Incomplete ({incomplete})",$"Needs Payment ({needsPayment})",$"Paid ({paid.Count+orders.Count})"};
         for(int i=0;i<tabs.Length;i++)
         {
             tabs[i].GetComponentInChildren<TMP_Text>().text=labels[i];
@@ -84,6 +84,13 @@ public sealed class SavedTripsPage : MonoBehaviour
                 $" · {booking.PassengerCount} traveler(s) · {booking.CabinClass}\n{record.Reference} · Total ${booking.EstimatedTotal:N0} {booking.Currency}",
                 19,Muted,false,TextAlignmentOptions.TopLeft);
             style.Control("View details",panel,1128,74,226,52,"View details",Pale,Blue,20,2).onClick.AddListener(()=>openBooking(record));
+        }
+        if(filter==0 || filter==3)foreach(var order in orders)
+        {
+            var panel=Card(order.id,row++,"Paid (simulated)",new Color32(22,128,87,255),new Color32(228,246,237,255));
+            Route(panel,string.Join(" · ",order.items.Select(i=>i.title)));
+            Text("Order summary",panel,24,100,1050,70,order.id+" · "+order.items.Count+" item(s)\nTotal $"+(order.TotalCents/100m).ToString("N2",System.Globalization.CultureInfo.InvariantCulture)+" USD · No real payment",19,Muted,false,TextAlignmentOptions.TopLeft);
+            style.Control("View order",panel,1128,74,226,52,"View receipt",Pale,Blue,20,2).onClick.AddListener(()=>UnityEngine.Object.FindFirstObjectByType<SidebarNavigation>().OpenReceipt(order));
         }
         empty.gameObject.SetActive(row==0);content.parent.gameObject.SetActive(row>0);
         content.sizeDelta=new Vector2(0,Mathf.Max(800,row*220));

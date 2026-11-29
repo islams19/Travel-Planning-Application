@@ -13,9 +13,18 @@ MonoBehaviour:
   m_Name: ProductDatabase
   m_EditorClassIdentifier: Assembly-CSharp::ProductDatabase
   products:
+  - {fileID: 11400000, guid: 072e882727464a7984474a482ba155e8, type: 2}
+  - {fileID: 11400000, guid: 28e8a93ed3e24fa78f23a6dd4153a7e9, type: 2}
+  - {fileID: 11400000, guid: 34f612c991174ca88a848a3d26c5964a, type: 2}
+  - {fileID: 11400000, guid: 84326c24b74d471c9b5eea0a5afe312e, type: 2}
+  - {fileID: 11400000, guid: 96a2d9fc081a45118869e3c286718f0d, type: 2}
+  - {fileID: 11400000, guid: 9d36d50009074d419b49a7d4ecd93f79, type: 2}
   - {fileID: 11400000, guid: 9ec80f1612aba484f9a46725abc04ea1, type: 2}
   - {fileID: 11400000, guid: b027d8436b3c442158d7c65530637695, type: 2}
   - {fileID: 11400000, guid: b89a0733b60554a68875884e76e9704b, type: 2}
+  - {fileID: 11400000, guid: d1514775af20408d8da0af8292ce321c, type: 2}
   - {fileID: 11400000, guid: d805de1f0aae94124b46fd3b46950f1a, type: 2}
   - {fileID: 11400000, guid: e11581b56c6e1464689436b0b3550fe7, type: 2}
+  - {fileID: 11400000, guid: e49c282633a647a2bb1e96029102d7ad, type: 2}
+  - {fileID: 11400000, guid: edfdcf9fb6084b1487574269a4b17dc9, type: 2}
   - {fileID: 11400000, guid: eff43b05c18a14046b669c2dd8446054, type: 2}

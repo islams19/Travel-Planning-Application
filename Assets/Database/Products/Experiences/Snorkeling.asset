@@ -29,3 +29,23 @@ MonoBehaviour:
     year: 2027
     month: 7
     day: 20
+  showOnMap: 1
+  latitude: 25.0865
+  longitude: -80.4473
+  mapLocationNote: Approximate demo location; confirm venue details before real travel.
+  categoryLabel: "Water sports"
+  features:
+  - "Equipment included"
+  - "Guide included"
+  mealType: ""
+  difficulty: "Easy"
+  durationMinutes: 120
+  bookingOptions:
+  - name: "Group session"
+    surchargePerUnit: 0
+  - name: "Private session"
+    surchargePerUnit: 40
+  startTimes:
+  - "09:00"
+  - "11:30"
+  - "14:00"

@@ -41,7 +41,7 @@ public sealed class TripReviewPage : MonoBehaviour
         var background=gameObject.AddComponent<Image>(); background.color=new Color32(245,247,250,255); background.raycastTarget=false;
         var summary=style.Panel("Booking progress",transform,60,24,1416,76);
         itinerary=Label("Route and dates",summary,24,24,600,32,"",20,Ink,true);
-        var steps=new[]{"Review","Passengers","Seats","Options","Payment"};
+        var steps=new[]{"Review","Passengers","Seats","Options","Cart"};
         for(int i=0;i<steps.Length;i++)
         {
             float x=654+i*145;
@@ -54,7 +54,7 @@ public sealed class TripReviewPage : MonoBehaviour
             else Label("Progress "+steps[i],summary,x+28,17,112,42,steps[i],17,i==0?Blue:Muted,i==0,TextAlignmentOptions.MidlineLeft);
             if(i<4) style.Shape("Step connector",summary,x+127,38,12,1,Border);
         }
-        Label("Review guidance",transform,60,119,700,34,"Review your flights and fare before continuing",23,Ink,true);
+        Label("Review guidance",transform,60,119,700,34,"Review your flights, then confirm to add them to your cart",23,Ink,true);
         Control("Edit route",transform,1170,115,142,46,editRoute);
         Control("Edit dates",transform,1324,115,152,46,editDates);
         var view=style.Shape("Review itinerary viewport",transform,60,176,934,700,Color.clear); view.GetComponent<Image>().raycastTarget=true;
@@ -74,11 +74,17 @@ public sealed class TripReviewPage : MonoBehaviour
         Label("Grand total label",price,26,353,190,42,"Grand total",23,Ink,true);
         total=Label("Estimated total",price,212,349,224,48,"",30,Ink,true,TextAlignmentOptions.Right);
         total.enableAutoSizing=true;total.fontSizeMin=24;total.fontSizeMax=30;
-        style.Control("Continue to Payment",transform,1010,624,466,54,"Continue to Payment",Blue,Color.white,22,1.6f).onClick.AddListener(Continue);
+        style.Control("Continue to Payment",transform,1010,624,466,54,"Confirm & add to cart",Blue,Color.white,22,1.6f).onClick.AddListener(Continue);
         error=Label("Booking validation",transform,1010,692,466,58,"",17,new Color32(168,49,54,255),false);
         BuildDrawer();
     }
-    void Continue() { error.text=continueAction()?"":"Complete your flight and seat selections before continuing."; }
+    public void SetConfirmationError(string message) => error.text = message;
+    void Continue()
+    {
+        error.text = "";
+        if (!continueAction() && string.IsNullOrEmpty(error.text))
+            error.text = "Complete your flight and seat selections before confirming.";
+    }
     UnityEngine.UI.Button Control(string name,Transform parent,float x,float y,float width,float height,Action action)
     {
         var b=style.Control(name,parent,x,y,width,height,name,PaleBlue,Blue,18,2); b.onClick.AddListener(()=>action()); return b;

@@ -11,6 +11,7 @@ namespace TravelApp
         public TravelCatalog Catalog { get; }
         public AccountService Accounts { get; }
         public BookingService Bookings { get; }
+        public JourneyCartService Cart { get; }
         internal SaveData Data { get; private set; }
         readonly ISaveStore store;
         public event Action Changed;
@@ -18,7 +19,12 @@ namespace TravelApp
         {
             Catalog = catalog; this.store = store; Data = store.Load();
             if (Data.draftTrips == null) Data.draftTrips = new List<TripDraft>();
-            Accounts = new AccountService(this); Bookings = new BookingService(this);
+            foreach(var account in Data.accounts)
+            {
+                if(account.journeyCart==null) account.journeyCart=new List<JourneyCartLine>();
+                if(account.journeyReceipts==null) account.journeyReceipts=new List<JourneyReceipt>();
+            }
+            Accounts = new AccountService(this); Bookings = new BookingService(this); Cart = new JourneyCartService(this);
         }
         private bool OwnsDraft(TripDraft draft) => string.Equals(draft.username ?? "", Accounts.Username ?? "", StringComparison.Ordinal);
         public IReadOnlyList<TripDraft> DraftTrips => Data.draftTrips

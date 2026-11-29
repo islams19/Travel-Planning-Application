@@ -50,7 +50,7 @@ public class ExploreMapFlowTests
         Click(Button(pages[0].transform,"card-Tokyo"));
         string selected=search.SelectedDestination;
         var labels=nav.GetComponentInParent<Canvas>().GetComponentsInChildren<TMP_Text>(true)
-            .Where(text=>!text.transform.IsChildOf(pages[1].transform) && text.name!="headerSubtitle" && text.name!="headerTitle").ToDictionary(text=>text,Layout);
+            .Where(text=>!text.transform.IsChildOf(pages[1].transform) && text!=Field<TMP_Text>(nav,"headerSubtitle") && text!=Field<TMP_Text>(nav,"headerTitle")).ToDictionary(text=>text,Layout);
         Click(sidebar[1]);yield return null;yield return null;
         foreach(var pair in labels)CollectionAssert.AreEqual(pair.Value,Layout(pair.Key),"Map must not rewrite "+pair.Key.name);
         Assert.AreEqual(1,Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include,FindObjectsSortMode.None).Length);
