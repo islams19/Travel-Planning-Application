@@ -119,7 +119,7 @@ public class ConnectingFlightTests
         for(int segment=0;segment<connecting.Segments.Count;segment++)
         {
             seats.SelectSegment(segment);
-            foreach(string code in new[]{"1A","1B","1D"}) Button(seats.transform,"Seat "+code).onClick.Invoke();
+            foreach(string code in SeatTestData.Open(seats,segment,3)) Button(seats.transform,"Seat "+code).onClick.Invoke();
         }
         Button(seats.transform,"Confirm Seat").onClick.Invoke();
         var review=Field<TripReviewPage>(nav,"tripReview"); Assert.IsTrue(review.gameObject.activeInHierarchy);

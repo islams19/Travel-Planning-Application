@@ -146,10 +146,13 @@ public class DesktopBookingFlowTests
         Assert.AreEqual(departure,outbound.DepartureDate);
         Assert.AreEqual(returning,outbound.ReturnDate);
         var seats = Field<SeatSelectionPage>(nav,"seatPage");
-        Click(seats.transform,"Seat 1A"); Click(seats.transform,"Seat 1B");
-        Assert.IsFalse(FindButton(seats.transform,"Seat 1C").interactable,"Unavailable seat stays unavailable");
-        CollectionAssert.AreEqual(new[]{"1A","1B"},outbound.Seats);
+        var outSeats = SeatTestData.Open(seats,0,2);
+        Click(seats.transform,"Seat "+outSeats[0]); Click(seats.transform,"Seat "+outSeats[1]);
+        var taken = SeatTestData.Taken(seats,0);
+        if (taken != null) Assert.IsFalse(FindButton(seats.transform,"Seat "+taken).interactable,"Unavailable seat stays unavailable");
+        CollectionAssert.AreEqual(outSeats,outbound.Seats);
         Click(seats.transform,"Confirm Seat");
+        string[] retSeats = null;
         if (roundTrip)
         {
             Check("Return Flight Results");
@@ -161,13 +164,14 @@ public class DesktopBookingFlowTests
             Assert.AreEqual(outbound.Destination,inbound.Origin);Assert.AreEqual(outbound.Origin,inbound.Destination);
             Assert.AreEqual(returning,inbound.DepartureDate);
             var returnSeats = Field<SeatSelectionPage>(nav,"returnSeats");
-            Click(returnSeats.transform,"Seat 2A");
+            retSeats = SeatTestData.Open(returnSeats,0,2);
+            Click(returnSeats.transform,"Seat "+retSeats[0]);
             Click(returnSeats.transform,"Save for Later");nav.OpenSavedTrips();Click(Page<SavedTripsPage>().transform,"Resume draft");
             Check("Return Seat Selection");
             returnSeats=Field<SeatSelectionPage>(nav,"returnSeats");
             outbound=nav.CurrentSeatBooking;
-            Assert.AreEqual("2A",nav.CurrentReturnSeatBooking.Seats[0]);Assert.IsNull(nav.CurrentReturnSeatBooking.Seats[1]);
-            Click(returnSeats.transform,"Seat 2C");
+            Assert.AreEqual(retSeats[0],nav.CurrentReturnSeatBooking.Seats[0]);Assert.IsNull(nav.CurrentReturnSeatBooking.Seats[1]);
+            Click(returnSeats.transform,"Seat "+retSeats[1]);
             Click(returnSeats.transform,"Confirm Seat");
         }
         Check("Trip Review");
@@ -217,8 +221,8 @@ public class DesktopBookingFlowTests
         Check("Trip Review");outbound=nav.CurrentSeatBooking;
         Assert.AreEqual(2,outbound.PassengerCount);Assert.AreEqual("Business",outbound.Cabin);
         Assert.AreEqual(departure,outbound.DepartureDate);Assert.AreEqual(returning,outbound.ReturnDate);
-        CollectionAssert.AreEqual(new[]{"1A","1B"},outbound.Seats);
-        if(roundTrip)CollectionAssert.AreEqual(new[]{"2A","2C"},nav.CurrentReturnSeatBooking.Seats);
+        CollectionAssert.AreEqual(outSeats,outbound.Seats);
+        if(roundTrip)CollectionAssert.AreEqual(retSeats,nav.CurrentReturnSeatBooking.Seats);
         PassengerTestData.Complete(nav);Click(Field<TripReviewPage>(nav,"tripReview").transform,"Continue to Payment");
         Check("Payment");
         var payment=Page<PaymentPlaceholderPage>(); var snapshot=payment.Booking;
@@ -267,8 +271,8 @@ public class DesktopBookingFlowTests
         Click(history.transform,"View details");
         Check("Booking Confirmation");
         string details=history.Bookings[0].Booking==snapshot?CompletedDemoBooking.Itinerary(snapshot):"";
-        StringAssert.Contains("Seats: 1A, 1B",details);
-        if(roundTrip)StringAssert.Contains("Seats: 2A, 2C",details);
+        StringAssert.Contains("Seats: "+string.Join(", ",outSeats),details);
+        if(roundTrip)StringAssert.Contains("Seats: "+string.Join(", ",retSeats),details);
         SidebarRoundTrip("review");
         PassengerTestData.Complete(nav);Click(Field<TripReviewPage>(nav,"tripReview").transform,"Continue to Payment");
         Assert.IsFalse(FindButton(payment.transform,"Submit mock payment").interactable,"Paid booking cannot be charged again");
@@ -334,14 +338,15 @@ public class DesktopBookingFlowTests
         Click(flights.transform,"Modify Search");PassengerTestData.AddAdult(flights);Click(flights.transform,"Done");
         Click(MockFlightTestData.Card(flights,0),"Select");
         var seats=Field<SeatSelectionPage>(nav,"seatPage");
-        Click(seats.transform,"Seat 1A");Click(seats.transform,"Save for Later");
+        var partialSeat=SeatTestData.Open(seats,0,1)[0];
+        Click(seats.transform,"Seat "+partialSeat);Click(seats.transform,"Save for Later");
         Assert.AreEqual(1,services.DraftTrips.Count);
         Assert.IsFalse(services.DraftTrips[0].outbound.confirmed);
         Assert.IsFalse(services.DraftTrips[0].NeedsPayment);
         yield return SceneManager.LoadSceneAsync("DesktopLayout");yield return null;yield return null;
         nav=Page<SidebarNavigation>();nav.OpenSavedTrips();Click(Page<SavedTripsPage>().transform,"Resume draft");
         Check("Seat Selection");
-        Assert.AreEqual("1A",nav.CurrentSeatBooking.Seats[0]);Assert.IsNull(nav.CurrentSeatBooking.Seats[1]);
+        Assert.AreEqual(partialSeat,nav.CurrentSeatBooking.Seats[0]);Assert.IsNull(nav.CurrentSeatBooking.Seats[1]);
         Assert.IsFalse(FindButton(Field<SeatSelectionPage>(nav,"seatPage").transform,"Confirm Seat").interactable);
         Assert.AreEqual(0,TravelAppRuntime.Instance.CompletedFlights.Count);
         Assert.IsTrue(nav.SaveActiveDraft().success);Assert.AreEqual(1,services.DraftTrips.Count);

@@ -67,14 +67,15 @@ public sealed class PassengerFlowTests
         Select(results,"UA-107");var seats=Field<SeatSelectionPage>(nav,"seatPage");Assert.AreEqual(3,nav.CurrentSeatBooking.Seats.Count);Assert.AreEqual(4,nav.CurrentSeatBooking.PassengerCount);
         for(int segment=0;segment<2;segment++)
         {
-            seats.SelectSegment(segment);Button(seats.transform,"Seat 1A").onClick.Invoke();Button(seats.transform,"Seat 1B").onClick.Invoke();
+            var open=SeatTestData.Open(seats,segment,3);
+            seats.SelectSegment(segment);Button(seats.transform,"Seat "+open[0]).onClick.Invoke();Button(seats.transform,"Seat "+open[1]).onClick.Invoke();
             Assert.IsFalse(Button(seats.transform,"Confirm Seat").interactable);
-            var booking=nav.CurrentSeatBooking;Invoke(booking,"Assign",1,"1A",segment);Assert.AreEqual("1B",booking.SeatsForSegment(segment)[1],"Duplicate assignments cannot overwrite another traveler");
-            Button(seats.transform,"Seat 1D").onClick.Invoke();
+            var booking=nav.CurrentSeatBooking;Invoke(booking,"Assign",1,open[0],segment);Assert.AreEqual(open[1],booking.SeatsForSegment(segment)[1],"Duplicate assignments cannot overwrite another traveler");
+            Button(seats.transform,"Seat "+open[2]).onClick.Invoke();
         }
         Assert.AreEqual(outboundTotal,nav.CurrentSeatBooking.EstimatedTotal);StringAssert.Contains("3/3 seats selected",Text(seats.transform));
         Button(seats.transform,"Confirm Seat").onClick.Invoke();var returns=Field<FlightResultsPage>(nav,"returnResults");Assert.AreSame(results.Passengers,returns.Passengers);
-        Select(returns,"B6-100");var returnSeats=Field<SeatSelectionPage>(nav,"returnSeats");foreach(string code in new[]{"1A","1B","1D"})Button(returnSeats.transform,"Seat "+code).onClick.Invoke();Button(returnSeats.transform,"Confirm Seat").onClick.Invoke();
+        Select(returns,"B6-100");var returnSeats=Field<SeatSelectionPage>(nav,"returnSeats");foreach(string code in SeatTestData.Open(returnSeats,0,3))Button(returnSeats.transform,"Seat "+code).onClick.Invoke();Button(returnSeats.transform,"Confirm Seat").onClick.Invoke();
         var review=Field<TripReviewPage>(nav,"tripReview");var form=review.GetComponentInChildren<TravelerDetailsForm>();Assert.AreEqual("family@example.com",results.Passengers.email);
         var first=form.GetComponentsInChildren<TMP_InputField>(true).First(f=>f.name=="Traveler 1 first name");Canvas.ForceUpdateCanvases();
         Assert.AreEqual(((RectTransform)first.transform).rect.width-28,first.textViewport.rect.width,1,"Name entry must use the full padded field width");first.text="Ana";
@@ -99,7 +100,7 @@ public sealed class PassengerFlowTests
         yield return SceneManager.LoadSceneAsync("DesktopLayout");yield return null;yield return null;Isolate();var nav=Object.FindFirstObjectByType<SidebarNavigation>();var results=Field<FlightResultsPage>(nav,"flightResults");
         Assert.IsTrue(results.SetPassengerCategories(1,0,0,1));results.Passengers.travelers[0].firstName="Alex";
         nav.SearchExploreDestination("MIA");var dep=new DateTime(2027,8,2);Invoke(Field<DateSelectionPage>(nav,"datePage"),"RestoreDates",(DateTime?)dep,null,true);Invoke(nav,"ShowFlightResults",dep,(DateTime?)null);Select(results,"B6-100");
-        var seats=Field<SeatSelectionPage>(nav,"seatPage");Assert.AreEqual(1,nav.CurrentSeatBooking.SeatCount);Assert.AreEqual(2,nav.CurrentSeatBooking.PassengerCount);Button(seats.transform,"Seat 1A").onClick.Invoke();Assert.IsTrue(Button(seats.transform,"Confirm Seat").interactable);
+        var seats=Field<SeatSelectionPage>(nav,"seatPage");Assert.AreEqual(1,nav.CurrentSeatBooking.SeatCount);Assert.AreEqual(2,nav.CurrentSeatBooking.PassengerCount);Button(seats.transform,"Seat "+SeatTestData.Open(seats,0,1)[0]).onClick.Invoke();Assert.IsTrue(Button(seats.transform,"Confirm Seat").interactable);
         Assert.AreEqual(nav.CurrentSeatBooking.FarePerTraveler+(int)Math.Round(nav.CurrentSeatBooking.FarePerTraveler*.1m,MidpointRounding.AwayFromZero),nav.CurrentSeatBooking.EstimatedTotal);
         Button(seats.transform,"Confirm Seat").onClick.Invoke();Assert.IsTrue(Field<TripReviewPage>(nav,"tripReview").gameObject.activeInHierarchy);Field<UIButton[]>(nav,"buttons")[0].onClick.Invoke();Assert.AreEqual("Alex",results.Passengers.travelers[0].firstName);Assert.AreEqual(1,results.Passengers.CountFor(PassengerParty.Category.InfantOnLap));
     }

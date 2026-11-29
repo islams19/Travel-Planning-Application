@@ -65,7 +65,7 @@ public class UserFeedbackRefinementTests
         StringAssert.DoesNotContain("→",Field<TMP_Text>(results,"legTitle").text,"The results card names the leg; the header already names the route");
         var first=Field<List<FlightResultsPage.Flight>>(results,"flights").First(f=>f.Segments.Count==1);
         Button((RectTransform)first.GetType().GetProperty("CardView",Private).GetValue(first),"Select").onClick.Invoke();
-        var seats=Field<SeatSelectionPage>(nav,"seatPage");Button(seats.transform,"Seat 1A").onClick.Invoke();Button(seats.transform,"Confirm Seat").onClick.Invoke();
+        var seats=Field<SeatSelectionPage>(nav,"seatPage");Button(seats.transform,"Seat "+SeatTestData.Open(seats,0,1)[0]).onClick.Invoke();Button(seats.transform,"Confirm Seat").onClick.Invoke();
         var review=Field<TripReviewPage>(nav,"tripReview");Assert.IsTrue(review.gameObject.activeInHierarchy);
         var proceed=Button(review.transform,"Continue to Payment");
         Assert.AreEqual("Add traveler details",proceed.GetComponentInChildren<TMP_Text>().text);

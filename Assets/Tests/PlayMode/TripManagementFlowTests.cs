@@ -112,7 +112,7 @@ public class TripManagementFlowTests
         Invoke(Field<DateSelectionPage>(nav,"datePage"),"RestoreDates",(DateTime?)date,null,true);Invoke(nav,"ShowFlightResults",date,(DateTime?)null);
         var results=Field<FlightResultsPage>(nav,"flightResults");var flight=Field<List<FlightResultsPage.Flight>>(results,"flights").First(f=>MockFlightTestData.Matches(f,"B6-100"));
         var card=(RectTransform)flight.GetType().GetProperty("CardView",Private).GetValue(flight);Button(card,"Select").onClick.Invoke();
-        var seats=Field<SeatSelectionPage>(nav,"seatPage");Button(seats.transform,"Seat 1A").onClick.Invoke();Button(seats.transform,"Confirm Seat").onClick.Invoke();PassengerTestData.Complete(nav);Invoke(nav,"ContinueToPayment");
+        var seats=Field<SeatSelectionPage>(nav,"seatPage");Button(seats.transform,"Seat "+SeatTestData.Open(seats,0,1)[0]).onClick.Invoke();Button(seats.transform,"Confirm Seat").onClick.Invoke();PassengerTestData.Complete(nav);Invoke(nav,"ContinueToPayment");
         var payment=Field<PaymentPlaceholderPage>(nav,"paymentPage");var inputs=new[]{"nameInput","numberInput","expirationInput","cvvInput","postalInput"}.Select(n=>Field<TMP_InputField>(payment,n)).ToArray();
         inputs[0].text="";inputs[1].text="123";inputs[2].text="13/20";inputs[3].text="1";inputs[4].text="!";Invoke(payment,"Submit");
         Assert.IsTrue(inputs.All(f=>f.GetComponent<FormFieldFeedback>().HasError));Assert.AreEqual(inputs[0].gameObject,EventSystem.current.currentSelectedGameObject);Assert.AreEqual("123",inputs[1].text);

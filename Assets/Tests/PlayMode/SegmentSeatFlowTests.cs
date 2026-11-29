@@ -65,33 +65,35 @@ public class SegmentSeatFlowTests
             Assert.AreEqual(AirportClock.Local(segment.ArrivalUtc,segment.DestinationCode),segment.ArrivalLocal);
             Assert.AreEqual((int)(segment.ArrivalUtc-segment.DepartureUtc).TotalMinutes,segment.DurationMinutes);
         }
-        seats.SelectSegment(0); Click(seats.transform,"Seat 1A"); Click(seats.transform,"Seat 1B");
+        var shared=SeatTestData.OpenOnEverySegment(seats,4); // open on both aircraft
+        seats.SelectSegment(0); Click(seats.transform,"Seat "+shared[0]); Click(seats.transform,"Seat "+shared[1]);
         Assert.IsFalse(Field<UIButton>(seats,"confirm").interactable,"First aircraft seats alone cannot complete a connection");
         Assert.IsTrue(Button(seats.transform,"Next flight seats").gameObject.activeInHierarchy,"A finished first flight offers the next flight as the single next step");
         Assert.IsTrue(nav.SaveActiveDraft().success);
         var partial=services.DraftTrips.Single(); Assert.IsFalse(partial.NeedsPayment);
         Assert.AreEqual(2,partial.outbound.segments.Length);
         nav.ResumeDraft(partial); seats=Field<SeatSelectionPage>(nav,"seatPage");
-        CollectionAssert.AreEqual(new[]{"1A","1B"},nav.CurrentSeatBooking.SeatsForSegment(0));
+        CollectionAssert.AreEqual(new[]{shared[0],shared[1]},nav.CurrentSeatBooking.SeatsForSegment(0));
         Assert.IsTrue(nav.CurrentSeatBooking.SeatsForSegment(1).All(s=>s==null));
-        Click(seats.transform,"Segment 2"); Click(seats.transform,"Seat 1A");
-        Click(seats.transform,"Seat 1A"); Assert.IsNull(nav.CurrentSeatBooking.SeatsForSegment(1)[1],"Duplicates on one aircraft must be rejected");
-        Click(seats.transform,"Seat 1B"); // Identical numbers on a different aircraft are allowed.
-        CollectionAssert.AreEqual(new[]{"1A","1B"},nav.CurrentSeatBooking.SeatsForSegment(1));
-        Click(seats.transform,"Traveler 1"); Click(seats.transform,"Seat 2A");
-        Click(seats.transform,"Traveler 2"); Click(seats.transform,"Seat 2B");
-        Click(seats.transform,"Segment 1"); CollectionAssert.AreEqual(new[]{"1A","1B"},nav.CurrentSeatBooking.SeatsForSegment(0));
-        Click(seats.transform,"Segment 2"); CollectionAssert.AreEqual(new[]{"2A","2B"},nav.CurrentSeatBooking.SeatsForSegment(1));
+        Click(seats.transform,"Segment 2"); Click(seats.transform,"Seat "+shared[0]);
+        Click(seats.transform,"Seat "+shared[0]); Assert.IsNull(nav.CurrentSeatBooking.SeatsForSegment(1)[1],"Duplicates on one aircraft must be rejected");
+        Click(seats.transform,"Seat "+shared[1]); // Identical numbers on a different aircraft are allowed.
+        CollectionAssert.AreEqual(new[]{shared[0],shared[1]},nav.CurrentSeatBooking.SeatsForSegment(1));
+        Click(seats.transform,"Traveler 1"); Click(seats.transform,"Seat "+shared[2]);
+        Click(seats.transform,"Traveler 2"); Click(seats.transform,"Seat "+shared[3]);
+        Click(seats.transform,"Segment 1"); CollectionAssert.AreEqual(new[]{shared[0],shared[1]},nav.CurrentSeatBooking.SeatsForSegment(0));
+        Click(seats.transform,"Segment 2"); CollectionAssert.AreEqual(new[]{shared[2],shared[3]},nav.CurrentSeatBooking.SeatsForSegment(1));
         Assert.IsTrue(Button(seats.transform,"Confirm Seat").interactable); Click(seats.transform,"Confirm Seat");
         var returns=Field<FlightResultsPage>(nav,"returnResults"); Assert.AreEqual(2,returns.PassengerCount);
         Select(returns,"UA-107"); var returnSeats=Field<SeatSelectionPage>(nav,"returnSeats");
+        var returnShared=SeatTestData.OpenOnEverySegment(returnSeats,2);
         for(int i=0;i<nav.CurrentReturnSeatBooking.SegmentSeats.Count;i++)
-        { returnSeats.SelectSegment(i); Click(returnSeats.transform,"Seat 3A"); Click(returnSeats.transform,"Seat 3B"); }
+        { returnSeats.SelectSegment(i); Click(returnSeats.transform,"Seat "+returnShared[0]); Click(returnSeats.transform,"Seat "+returnShared[1]); }
         Click(returnSeats.transform,"Confirm Seat");
         var review=Field<TripReviewPage>(nav,"tripReview"); Assert.IsTrue(review.gameObject.activeInHierarchy);
         foreach(var leg in new[]{nav.CurrentSeatBooking,nav.CurrentReturnSeatBooking}) foreach(var segment in leg.Flight.Segments)
             StringAssert.Contains(segment.OriginCode+" → "+segment.DestinationCode,Text(review.transform));
-        foreach(string seat in new[]{"1A","1B","2A","2B","3A","3B"}) StringAssert.Contains("Seat "+seat,Text(review.transform));
+        foreach(string seat in shared.Concat(returnShared)) StringAssert.Contains("Seat "+seat,Text(review.transform));
         Assert.IsFalse(Text(review.transform).Contains("UTC"));
         Canvas.ForceUpdateCanvases();
         foreach(var body in review.GetComponentsInChildren<TMP_Text>().Where(t=>t.name=="Details"))
@@ -103,19 +105,19 @@ public class SegmentSeatFlowTests
         var reloaded=new AppServices(catalog,store); reloaded.Accounts.Login(user.username,user.password);
         typeof(TravelAppRuntime).GetProperty("Services").SetValue(runtime,reloaded);
         ready=reloaded.DraftTrips.Single(); nav.ResumeDraft(ready);
-        CollectionAssert.AreEqual(new[]{"1A","1B"},nav.CurrentSeatBooking.SeatsForSegment(0));
-        CollectionAssert.AreEqual(new[]{"2A","2B"},nav.CurrentSeatBooking.SeatsForSegment(1));
+        CollectionAssert.AreEqual(new[]{shared[0],shared[1]},nav.CurrentSeatBooking.SeatsForSegment(0));
+        CollectionAssert.AreEqual(new[]{shared[2],shared[3]},nav.CurrentSeatBooking.SeatsForSegment(1));
         Assert.IsTrue(nav.CurrentSeatBooking.Confirmed); Assert.IsTrue(nav.CurrentReturnSeatBooking.Confirmed);
         foreach(var pair in nav.CurrentSeatBooking.Flight.Segments.Select((s,i)=>new{s,i}))
             Assert.AreEqual(pair.s.DepartureUtc.Ticks,ready.outbound.segments[pair.i].departureUtcTicks);
         PassengerTestData.Complete(nav);Invoke(nav,"ContinueToPayment"); var payment=Field<PaymentPlaceholderPage>(nav,"paymentPage");
         Assert.IsTrue(payment.gameObject.activeInHierarchy); var snapshot=payment.Booking;
         Assert.AreEqual(2,snapshot.Outbound.SegmentSeats.Count); Assert.AreEqual(2,snapshot.Return.SegmentSeats.Count);
-        CollectionAssert.AreEqual(new[]{"2A","2B"},snapshot.Outbound.SegmentSeats[1]);
+        CollectionAssert.AreEqual(new[]{shared[2],shared[3]},snapshot.Outbound.SegmentSeats[1]);
         Assert.Throws<NotSupportedException>(()=>((IList<string>)snapshot.Outbound.SegmentSeats[1])[0]="9A");
         StringAssert.Contains(snapshot.Outbound.Baggage.Summary,Text(payment.transform));
         StringAssert.Contains(snapshot.Return.Baggage.Summary,Text(payment.transform));
-        StringAssert.Contains("Seat 2B",Text(payment.transform)); Assert.IsFalse(Text(payment.transform).Contains("UTC"));
+        StringAssert.Contains("Seat "+shared[3],Text(payment.transform)); Assert.IsFalse(Text(payment.transform).Contains("UTC"));
         var itineraryText=Field<TMP_Text>(payment,"itinerary"); itineraryText.ForceMeshUpdate();
         Assert.GreaterOrEqual(itineraryText.rectTransform.rect.height,itineraryText.preferredHeight-1,"Payment scroll content must fit the complete itinerary");
         var inputs=payment.GetComponentsInChildren<TMP_InputField>();
@@ -128,18 +130,18 @@ public class SegmentSeatFlowTests
         var confirmation=Field<DemoBookingPages>(nav,"confirmationPage"); Assert.IsTrue(confirmation.gameObject.activeInHierarchy);
         StringAssert.Contains(snapshot.Outbound.Baggage.Summary,Text(confirmation.transform));
         StringAssert.Contains(snapshot.Return.Baggage.Summary,Text(confirmation.transform));
-        StringAssert.Contains("Seat 2B",Text(confirmation.transform));
+        StringAssert.Contains("Seat "+shared[3],Text(confirmation.transform));
         var receipt=runtime.CompletedFlights.Single(); Assert.AreSame(snapshot,receipt.Booking);
         Click(confirmation.transform,"View Booked Trips");
         var trips=Object.FindFirstObjectByType<SavedTripsPage>(); Click(trips.transform,"View details");
-        Assert.IsTrue(confirmation.gameObject.activeInHierarchy); StringAssert.Contains("Seat 2B",Text(confirmation.transform));
+        Assert.IsTrue(confirmation.gameObject.activeInHierarchy); StringAssert.Contains("Seat "+shared[3],Text(confirmation.transform));
         StringAssert.Contains(snapshot.Outbound.Baggage.Summary,Text(confirmation.transform));
         StringAssert.Contains(snapshot.Return.Baggage.Summary,Text(confirmation.transform));
         Assert.AreEqual(snapshot.EstimatedTotal,receipt.Booking.EstimatedTotal); Assert.IsTrue(receipt.PaymentCompleted);
         var itinerary=CompletedDemoBooking.Itinerary(receipt.Booking);
         StringAssert.Contains("JFK → ATL",itinerary); StringAssert.Contains("ATL → CUN",itinerary);
-        StringAssert.Contains("Seat 2A",itinerary); StringAssert.Contains("Seat 3A",itinerary);
+        StringAssert.Contains("Seat "+shared[2],itinerary); StringAssert.Contains("Seat "+returnShared[0],itinerary);
         Invoke(nav.CurrentSeatBooking,"Assign",0,"5A",1);
-        Assert.AreEqual("2A",receipt.Booking.Outbound.SegmentSeats[1][0],"A paid receipt must not share mutable seat rows with an editable booking");
+        Assert.AreEqual(shared[2],receipt.Booking.Outbound.SegmentSeats[1][0],"A paid receipt must not share mutable seat rows with an editable booking");
     }
 }

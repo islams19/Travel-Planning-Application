@@ -19,8 +19,8 @@ public sealed class CompactFlightSearch : MonoBehaviour
     Func<bool> validRoute;
     Action submit;
     RectTransform surface;
-    UnityEngine.UI.Button tripType,travelers,cabin,departure,returning,swap,search;
-    TMP_Text returnHeading,message;
+    UnityEngine.UI.Button tripType,travelers,cabin,departure,returning,addReturn,swap,search;
+    TMP_Text message;
     GameObject openMenu;
     KeyboardFocusOrder focusOrder;
     public bool IsCalendarOpen { get; private set; }
@@ -41,7 +41,7 @@ public sealed class CompactFlightSearch : MonoBehaviour
         destination.ConfigureCompact(surface.parent,"To — city or airport");
         swap=style.Control("Swap airports",surface,354,110,44,44,"↔",Pale,Blue,25,1);
         swap.onClick.AddListener(Swap);
-        Label("Departure heading",754,"Departure"); returnHeading=Label("Return heading",968,"Return");
+        Label("Departure heading",754,"Departure"); Label("Return heading",968,"Return");
         departure=style.Control("Departure date",surface,754,100,198,64,"",Pale,Ink,20,2);
         returning=style.Control("Return date",surface,968,100,198,64,"",Pale,Ink,20,2);
         departure.onClick.AddListener(()=>OpenCalendar(false)); returning.onClick.AddListener(()=>OpenCalendar(true));
@@ -52,11 +52,15 @@ public sealed class CompactFlightSearch : MonoBehaviour
             var edge=field.gameObject.AddComponent<Outline>(); edge.effectColor=new Color32(220,228,240,255); edge.effectDistance=new Vector2(1,-1);
             var text=field.GetComponentInChildren<TMP_Text>(); text.alignment=TextAlignmentOptions.MidlineLeft; text.margin=new Vector4(18,0,12,0); text.fontStyle=FontStyles.Normal;
         }
+        // One way keeps Departure at its normal width; the Return slot becomes a quick switch back to round trip.
+        addReturn=style.Control("Add return",surface,968,100,198,64,"+ Add return",Pale,Blue,20,2);
+        var addReturnText=addReturn.GetComponentInChildren<TMP_Text>(); addReturnText.alignment=TextAlignmentOptions.MidlineLeft; addReturnText.margin=new Vector4(18,0,12,0);
+        addReturn.onClick.AddListener(AddReturn);
         search=style.Control("Search Flights",surface,1182,100,248,64,"Search Flights",Blue,Color.white,23,1.4f);
         search.onClick.AddListener(()=>Search());
         message=Text("Search validation",surface,754,173,676,24,"",16,new Color32(168,49,54,255),false,TextAlignmentOptions.Left);
         BuildMenus(style);
-        focusOrder.Configure(tripType,travelers,cabin,origin.GetComponentInChildren<TMP_InputField>(true),swap,destination.GetComponentInChildren<TMP_InputField>(true),departure,returning,search);
+        focusOrder.Configure(tripType,travelers,cabin,origin.GetComponentInChildren<TMP_InputField>(true),swap,destination.GetComponentInChildren<TMP_InputField>(true),departure,returning,addReturn,search);
         var dateRect=(RectTransform)calendar.transform; dateRect.SetParent(transform,false);
         dateRect.anchorMin=Vector2.zero; dateRect.anchorMax=Vector2.one; dateRect.offsetMin=dateRect.offsetMax=Vector2.zero;
         var background=calendar.GetComponent<Image>(); background.color=new Color(.04f,.08f,.15f,.38f); background.raycastTarget=true;
@@ -140,8 +144,7 @@ public sealed class CompactFlightSearch : MonoBehaviour
         returning.GetComponentInChildren<TMP_Text>().text=calendar.Return?.ToString("ddd, MMM d",CultureInfo.InvariantCulture) ?? "Add date";
         departure.GetComponentInChildren<TMP_Text>().color=calendar.Departure.HasValue ? Ink : Muted;
         returning.GetComponentInChildren<TMP_Text>().color=calendar.Return.HasValue ? Ink : Muted;
-        returning.gameObject.SetActive(!calendar.IsOneWay); returnHeading.gameObject.SetActive(!calendar.IsOneWay);
-        ((RectTransform)departure.transform).sizeDelta=new Vector2(calendar.IsOneWay?414:198,64);
+        returning.gameObject.SetActive(!calendar.IsOneWay); addReturn.gameObject.SetActive(calendar.IsOneWay);
         var label=departure.GetComponentInChildren<TMP_Text>().rectTransform;
         label.anchorMin=Vector2.zero; label.anchorMax=Vector2.one; label.offsetMin=label.offsetMax=Vector2.zero;
         swap.interactable=origin.CanContinue && destination.CanContinue; search.interactable=validRoute();
@@ -159,6 +162,11 @@ public sealed class CompactFlightSearch : MonoBehaviour
         string to=destination.SelectedDestination,toCode=destination.SelectedAirportCode;
         origin.RestoreSelection(to,to,toCode); destination.RestoreSelection(from,from,fromCode);
         origin.HideSuggestions(); destination.HideSuggestions(); Refresh();
+    }
+    void AddReturn()
+    {
+        calendar.SetOneWay(false); Refresh();
+        OpenCalendar(calendar.Departure.HasValue);
     }
     public void OpenCalendar(bool returnField=false)
     {

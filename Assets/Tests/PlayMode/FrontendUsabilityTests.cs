@@ -148,18 +148,20 @@ public class FrontendUsabilityTests
             Assert.AreEqual(selectorPosition,selector.transform.position);Assert.AreEqual(confirmPosition,confirm.transform.position);Assert.AreEqual(summaryPosition,summary.position);
             page.SelectSegment(0);yield return null;
             if(flight.Segments.Count==1){Assert.IsFalse(Field<RectTransform>(page,"segmentPanel").gameObject.activeSelf);Assert.IsFalse(Field<UIButton>(page,"nextFlight").gameObject.activeSelf);}
+            string[] firstSegmentSeats=null;
             for(int segment=0;segment<flight.Segments.Count;segment++)
             {
-                yield return Click(Button(page.transform,"Seat 1A"));
+                var open=SeatTestData.Open(page,segment,3);if(segment==0)firstSegmentSeats=open;
+                yield return Click(Button(page.transform,"Seat "+open[0]));
                 Assert.AreEqual(1,page.CurrentBooking.SeatsForSegment(segment).Count(s=>s!=null));
-                Assert.IsFalse(Button(page.transform,"Seat 1A").interactable);
-                yield return Click(Button(page.transform,"Seat 1B"));yield return Click(Button(page.transform,"Seat 1D"));
-                CollectionAssert.AreEqual(new[]{"1A","1B","1D"},page.CurrentBooking.SeatsForSegment(segment));
+                Assert.IsFalse(Button(page.transform,"Seat "+open[0]).interactable);
+                yield return Click(Button(page.transform,"Seat "+open[1]));yield return Click(Button(page.transform,"Seat "+open[2]));
+                CollectionAssert.AreEqual(open,page.CurrentBooking.SeatsForSegment(segment));
                 if(flight.Segments.Count>1)StringAssert.Contains("3/3 seats selected",Button(page.transform,"Segment "+(segment+1)).GetComponentInChildren<TMP_Text>().text);
                 if(segment<flight.Segments.Count-1){Assert.IsFalse(confirm.interactable);yield return Click(Button(page.transform,"Next flight seats"));}
             }
             Assert.IsTrue(confirm.interactable);Assert.IsTrue(page.CurrentBooking.HasAllSeats);
-            if(flight.Segments.Count>1){yield return Click(Button(page.transform,"Segment 1"));CollectionAssert.AreEqual(new[]{"1A","1B","1D"},page.CurrentBooking.SeatsForSegment(0));}
+            if(flight.Segments.Count>1){yield return Click(Button(page.transform,"Segment 1"));CollectionAssert.AreEqual(firstSegmentSeats,page.CurrentBooking.SeatsForSegment(0));}
             yield return Click(confirm);Assert.IsTrue(Field<TripReviewPage>(nav,"tripReview").gameObject.activeInHierarchy);
         }
     }

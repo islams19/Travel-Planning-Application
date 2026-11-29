@@ -91,7 +91,6 @@ public sealed class SeatSelectionPage : MonoBehaviour
     private sealed class Seat
     {
         public string Code;
-        public bool Unavailable;
         public UnityEngine.UI.Button Button;
         public TMP_Text Label;
         public Outline Preference;
@@ -208,7 +207,7 @@ public sealed class SeatSelectionPage : MonoBehaviour
                 ? savedSegment.seats : segment==0 && (saved.segments==null || saved.segments.Length==0) ? saved.seats : null;
             for(int i=0;i<Mathf.Min(values?.Length ?? 0,CurrentBooking.SeatCount);i++)
             {
-                var seat=seats.Find(candidate=>candidate.Code==values[i] && !candidate.Unavailable);
+                var seat=seats.Find(candidate=>candidate.Code==values[i] && !IsUnavailable(candidate.Code,segment));
                 if(seat!=null && CurrentBooking.TravelerFor(seat.Code,segment)<0) CurrentBooking.Assign(i,seat.Code,segment);
             }
         }
@@ -309,7 +308,6 @@ public sealed class SeatSelectionPage : MonoBehaviour
             var seat = new Seat
             {
                 Code = code,
-                Unavailable = (row * 3 + column * 2) % 7 == 0,
                 Button = button,
                 Label = button.GetComponentInChildren<TMP_Text>(),
                 Preference=button.gameObject.AddComponent<Outline>()
@@ -329,9 +327,29 @@ public sealed class SeatSelectionPage : MonoBehaviour
         }
     }
 
+    // Taken seats differ per flight but stay the same for the same flight and departure,
+    // so a resumed draft or a repeated demo shows the same map.
+    private bool IsUnavailable(string code, int segment)
+    {
+        var segments = CurrentBooking?.Flight?.Segments;
+        if (segments == null || segment < 0 || segment >= segments.Count) return false;
+        var flight = segments[segment];
+        string key = flight.FlightNumber + "|" + flight.DepartureUtc.ToString("yyyyMMddHHmm", CultureInfo.InvariantCulture);
+        uint takenPercent = 12 + StableHash(key) % 19; // 12–30% of seats taken on this flight
+        return StableHash(key + "|" + code) % 100 < takenPercent;
+    }
+
+    // FNV-1a; string.GetHashCode is not guaranteed to be stable between runs.
+    private static uint StableHash(string text)
+    {
+        uint hash = 2166136261;
+        foreach (char c in text) { hash ^= c; hash *= 16777619; }
+        return hash;
+    }
+
     private void AssignSeat(Seat seat)
     {
-        if (seat.Unavailable || CurrentBooking.TravelerFor(seat.Code,activeSegment) >= 0)
+        if (IsUnavailable(seat.Code,activeSegment) || CurrentBooking.TravelerFor(seat.Code,activeSegment) >= 0)
             return;
 
         CurrentBooking.Assign(activeTraveler, seat.Code,activeSegment);
@@ -357,10 +375,11 @@ public sealed class SeatSelectionPage : MonoBehaviour
             char letter=seat.Code[seat.Code.Length-1];
             bool preferred=preference=="Window" && (letter=='A'||letter==(wide?'F':'D')) || preference=="Aisle" && (letter==(wide?'C':'B')||letter==(wide?'D':'C'));
             bool assigned = booking.TravelerFor(seat.Code,activeSegment) >= 0;
-            seat.Button.interactable = !seat.Unavailable && !assigned;
-            seat.Button.targetGraphic.color = assigned ? Blue : seat.Unavailable ? Unavailable : PaleBlue;
-            seat.Label.color = assigned ? Color.white : seat.Unavailable ? Muted : Blue;
-            seat.Preference.enabled=preferred && !assigned && !seat.Unavailable;
+            bool unavailable = IsUnavailable(seat.Code,activeSegment);
+            seat.Button.interactable = !unavailable && !assigned;
+            seat.Button.targetGraphic.color = assigned ? Blue : unavailable ? Unavailable : PaleBlue;
+            seat.Label.color = assigned ? Color.white : unavailable ? Muted : Blue;
+            seat.Preference.enabled=preferred && !assigned && !unavailable;
         }
 
         GetComponentsInChildren<TMP_Text>(true).First(t=>t.name=="Map disclaimer").text=preference=="Any"?"Choose an available seat":preference+" preference · outlined available seats match your preference.";
