@@ -141,7 +141,7 @@ public sealed class TravelShopPage : MonoBehaviour
             style.Control("Remove "+line.id,card,1180,80,190,42,"Remove",Pale,Blue,18).onClick.AddListener(()=>{var result=services.Cart.Remove(line.id);ShowCart();status.text=result.message;});
         }
         content.sizeDelta=new Vector2(0,Math.Max(448,items.Count*150));
-        var pay=style.Control("Review shared payment",body,970,542,446,60,"Review simulated payment",Blue,Color.white,22);
+        var pay=style.Control("Review shared payment",body,970,542,446,60,"Confirm Purchase",Blue,Color.white,22);
         pay.interactable=items.Count>0;pay.onClick.AddListener(ShowPayment);
         style.Control("Keep shopping",body,0,542,320,60,"Keep shopping",Pale,Blue,22).onClick.AddListener(ShowCatalog);
         if(flightFollowUp!=null)style.Control("Add return flight",body,340,542,580,60,flightFollowUpCaption,Pale,Blue,21).onClick.AddListener(()=>flightFollowUp?.Invoke());
@@ -185,7 +185,7 @@ public sealed class TravelShopPage : MonoBehaviour
             Label("Receipt reference",card,20,16,1000,34,receipt.id+" · "+receipt.items.Count+" item(s) · "+Money(receipt.TotalCents),24,Ink,true);
             Label("Receipt date",card,20,60,1000,30,ReceiptDate(receipt.createdUtc)+" · "+TripTiming(receipt)+" · Paid (simulated)",18,Muted);
             Label("Receipt bookings",card,20,98,1080,32,string.Join(" · ",receipt.items.Select(i=>i.title)),18,Muted);
-            style.Control("View "+receipt.id,card,1130,50,240,48,"View receipt",Blue,Color.white,20).onClick.AddListener(()=>ShowReceipt(receipt));
+            style.Control("View "+receipt.id,card,1130,50,240,48,"Receipt & reviews",Blue,Color.white,20).onClick.AddListener(()=>ShowReceipt(receipt));
         }
         content.sizeDelta=new Vector2(0,Math.Max(556,receipts.Count*166));
     }
@@ -199,10 +199,20 @@ public sealed class TravelShopPage : MonoBehaviour
     }
     public void ShowReceipt(JourneyReceipt receipt)
     {
-        Clear();Mode(2,"My Cart");content=Scroll(body,0,0,1416,620);
-        var text=receipt.id+" · PAYMENT APPROVED (SIMULATED)\n"+receipt.createdUtc+"\nNo money was charged.\n\n"+
-            string.Join("\n\n",receipt.items.Select(i=>i.type+" · "+i.title+"\n"+i.startDate+" to "+i.endDate+" · "+i.quantity+" × "+i.units+" "+Unit(i.priceUnit)+"\n"+Details(i)+"\n"+Money(i.TotalCents)))+"\n\nTOTAL "+Money(receipt.TotalCents)+" USD";
-        Fit(Label("Combined receipt",content,20,12,1360,100,text,22,Ink));
+        var owned=services.Cart.History.FirstOrDefault(r=>r.id==receipt?.id);
+        if(owned==null){ShowReceipts();status.text="This receipt is no longer available in your purchase history.";return;}
+        Clear();Mode(2,"My Cart");
+        var root=Rect("Purchase receipt page",body,0,0,1436,650);
+        root.gameObject.AddComponent<JourneyReceiptView>().Build(style,services,owned,ShowReceipts,ShowReview);
+    }
+    void ShowReview(string receiptId,string itemId)
+    {
+        var receipt=services.Cart.History.FirstOrDefault(r=>r.id==receiptId);
+        var item=receipt?.items.FirstOrDefault(i=>i.id==itemId);
+        if(item==null){ShowReceipts();status.text="Only purchased items can be reviewed.";return;}
+        Clear();Mode(2,"My Cart");
+        var root=Rect("Purchase review page",body,0,0,1436,650);
+        root.gameObject.AddComponent<PurchaseReviewPage>().Build(style,services,receipt,item,()=>ShowReceipt(receipt),message=>{ShowReceipt(receipt);status.text=message;});
     }
     void Mode(int selected,string title)
     {

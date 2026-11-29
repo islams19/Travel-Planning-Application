@@ -58,8 +58,10 @@ public class SharedCartFlowTests
         Assert.AreEqual(4,services.Cart.Items.Count);Assert.AreEqual(0,services.Cart.History.Count);
         Click(shop.transform,"Approve simulated payment");Assert.AreEqual(0,services.Cart.Items.Count);
         Assert.AreEqual(1,services.Cart.History.Count);Assert.AreEqual(4,services.Cart.History[0].items.Count);Assert.AreEqual(total,services.Cart.History[0].TotalCents);
-        Assert.IsTrue(shop.GetComponentsInChildren<TMP_Text>().Any(t=>t.name=="Combined receipt"&&t.text.Contains("No money was charged")));
-        Assert.IsFalse(shop.GetComponentsInChildren<TMP_Text>().Single(t=>t.name=="Combined receipt").text.Contains("<b>"));
+        Assert.IsTrue(shop.GetComponentsInChildren<TMP_Text>().Any(t=>t.name=="Simulation notice"&&t.text.Contains("No real money was charged")));
+        Assert.IsNotNull(shop.GetComponentInChildren<JourneyReceiptView>());
+        Assert.AreEqual(4,shop.GetComponentsInChildren<TMP_Text>().Count(t=>t.name=="Receipt item title"));
+        Assert.IsFalse(shop.GetComponentInChildren<JourneyReceiptView>().GetComponentsInChildren<TMP_Text>().Any(t=>t.text.Contains("<b>")));
         Click(shop.transform,"Open receipts");Assert.IsTrue(shop.GetComponentsInChildren<UIButton>().Any(b=>b.name=="View "+services.Cart.History[0].id));
         nav.OpenCart();Click(shop.transform,"Open receipts");Click(shop.transform,"View "+services.Cart.History[0].id);
         Assert.IsTrue(shop.gameObject.activeInHierarchy);

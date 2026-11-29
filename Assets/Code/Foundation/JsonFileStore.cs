@@ -41,6 +41,9 @@ namespace TravelApp
                     !string.IsNullOrEmpty(a.passwordHash) && string.IsNullOrEmpty(a.salt)) return false;
                 if(a.journeyCart!=null && a.journeyCart.Exists(i=>!ValidCartLine(i)))return false;
                 if(a.journeyReceipts!=null && a.journeyReceipts.Exists(r=>r==null || string.IsNullOrEmpty(r.id) || r.items==null || r.items.Exists(i=>!ValidCartLine(i))))return false;
+                if(a.journeyReviews!=null && a.journeyReviews.Exists(r=>r==null || string.IsNullOrEmpty(r.id) ||
+                    string.IsNullOrEmpty(r.receiptId) || string.IsNullOrEmpty(r.itemId) || r.rating<1 || r.rating>5 ||
+                    string.IsNullOrWhiteSpace(r.text) || r.text.Length>JourneyReviewService.MaximumLength))return false;
                 if (a.cart.Exists(i => i == null || string.IsNullOrEmpty(i.productId) || !ProductQuery.Date(i.startDate, out _) || !ProductQuery.Date(i.endDate, out _))) return false;
                 foreach (var b in a.bookings)
                     if (b == null || string.IsNullOrEmpty(b.id) || b.items == null || b.items.Exists(i => i == null || string.IsNullOrEmpty(i.productId) || i.priceCents < 0)) return false;

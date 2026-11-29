@@ -61,7 +61,7 @@ public class CentralSearchFlowTests
         Click(shop.transform,"Review shared payment");Click(shop.transform,"Approve simulated payment");Assert.IsEmpty(services.Cart.Items);Assert.AreEqual(1,services.Cart.History.Count);
         buttons[0].onClick.Invoke();buttons[2].onClick.Invoke();
         Click(shop.transform,"Open receipts");Click(shop.transform,"View "+services.Cart.History[0].id);
-        Assert.IsTrue(shop.GetComponentsInChildren<TMP_Text>().Any(t=>t.name=="Combined receipt"&&t.text.Contains(restaurant.productName)));
+        Assert.IsTrue(shop.GetComponentsInChildren<TMP_Text>().Any(t=>t.name=="Receipt item title"&&t.text.Contains(restaurant.productName)));
     }
     [UnityTest,Timeout(60000)] public IEnumerator WorldMapUsesProductObjectsAndReturnsToUnchangedFlightView()
     {

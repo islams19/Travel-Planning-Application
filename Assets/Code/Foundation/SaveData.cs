@@ -14,6 +14,7 @@ namespace TravelApp
         public string username, email, salt, passwordHash;
         public List<JourneyCartLine> journeyCart = new List<JourneyCartLine>();
         public List<JourneyReceipt> journeyReceipts = new List<JourneyReceipt>();
+        public List<JourneyReview> journeyReviews = new List<JourneyReview>();
         public List<CartItem> cart = new List<CartItem>();
         public List<BookingData> bookings = new List<BookingData>();
     }

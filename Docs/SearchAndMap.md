@@ -6,7 +6,7 @@ Open `Assets/Scenes/Login.unity` and enter the blue app. Its main application sc
 
 - **Search** is the single place to browse **Flights**, **Stays**, **Restaurants**, and **Activities**. The non-flight tabs search the Product object database by name or destination.
 - **My Cart → Checkout** holds all confirmed, unpaid items and the combined simulated payment flow.
-- **My Cart → My Trips** lists paid purchases, upcoming/current bookings, past items, and itemized receipts.
+- **My Cart → My Trips** lists paid purchases, upcoming/current bookings, past items, and itemized receipts. Open **Receipt & reviews** to inspect a purchase and submit or edit feedback for each paid item.
 - **Settings** offers default flight traveler count and cabin, plus Reset defaults. Preferences save automatically on this device and apply in a new session. Cabin choices come from the cabin object database.
 - **Explore World** has **Flights**, **All places**, **Stays**, **Restaurants**, and **Activities** map modes. Click a pin to see every offering in that group, then **View** to open its booking details in Search.
 
@@ -44,7 +44,7 @@ The same product/dates/option/time updates one unpaid item when confirmed again.
 
 Existing demo assets use approximate city coordinates in Orlando, Key Largo, and Tokyo. These illustrate the booking flow, not exact venue addresses. The map labels these locations as approximate. New products without valid coordinates still appear in Search; the map skips them. Overlapping nearby products are grouped into a pin, and zooming can separate groups. The left panel can always show every listing in the selected category.
 
-Product prices and locations belong to ScriptableObject assets. Carts and receipts are runtime transaction snapshots saved per account, as described in [SharedCart.md](SharedCart.md). Guests can use the same flow for the current session. No real payment provider or card information is used.
+Product prices and locations belong to ScriptableObject assets. Carts, receipts, and purchase reviews are runtime objects saved per account, as described in [SharedCart.md](SharedCart.md). Guests can use the same flow for the current session. No real payment provider or card information is used.
 
 ## Modules and verification
 
