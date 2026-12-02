@@ -225,7 +225,7 @@ public sealed class SidebarNavigation : MonoBehaviour
             BookingProgress.Build(datePage, seatPage.transform),
             BookingProgress.Build(datePage, returnResults.transform),
             BookingProgress.Build(datePage, returnSeats.transform),
-            BookingProgress.Build(datePage, tripReview.transform,24),
+            BookingProgress.Build(datePage, tripReview.transform),
             BookingProgress.Build(datePage, paymentPage.transform)
         };
     }

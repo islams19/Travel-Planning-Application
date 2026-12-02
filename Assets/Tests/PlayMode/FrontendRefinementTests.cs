@@ -109,7 +109,7 @@ public class FrontendRefinementTests
             {
                 var returningFlights=Field<FlightResultsPage>(nav,"returnResults");
                 Assert.AreEqual(TripDraft.Step.ReturnFlights,Progress(returningFlights.transform).Step);
-                StringAssert.Contains("Return",string.Join(" ",Progress(returningFlights.transform).GetComponentsInChildren<TMP_Text>().Select(t=>t.text)));
+                StringAssert.Contains("Return",Field<TMP_Text>(returningFlights,"legTitle").text,"The return results page names its leg; the progress tab only shows steps");
                 ChooseFlight(returningFlights);yield return null;
                 var returnSeats=Field<SeatSelectionPage>(nav,"returnSeats");
                 Assert.AreEqual(TripDraft.Step.ReturnSeats,Progress(returnSeats.transform).Step);
