@@ -12,7 +12,7 @@ public sealed class TripReviewPage : MonoBehaviour
 {
     static readonly Color Ink=new Color32(29,40,59,255), Muted=new Color32(96,113,139,255),
         Blue=new Color32(47,80,247,255), PaleBlue=new Color32(235,240,255,255), Border=new Color32(222,230,241,255),
-        Done=new Color32(38,151,119,255), Pending=new Color32(166,98,20,255);
+        Done=new Color32(38,151,119,255), Pending=new Color32(166,98,20,255), Secondary=new Color32(71,85,105,255);
     DateSelectionPage style;
     TMP_Text total,priceRows,priceValues,travelerSummary,error,travelerStatus,continueLabel;
     RectTransform priceEdge,priceSurface,priceDivider,breakdownNote,totalDivider,grandLabel,travelerLink,continueRect;
@@ -128,19 +128,19 @@ public sealed class TripReviewPage : MonoBehaviour
         c.Heading=Label("Leg title",c.Panel,26,20,500,34,heading,24,Ink,true);
         c.Cabin=Label("Cabin",c.Panel,26,110,180,30,"",19,Blue,true,TextAlignmentOptions.TopLeft);
         c.Route=Label("Cities",c.Panel,26,66,630,32,"",21,Ink,false);
-        c.Duration=Label("Stops and duration",c.Panel,212,117,450,30,"",19,Muted,false,TextAlignmentOptions.Center);
+        c.Duration=Label("Stops and duration",c.Panel,212,117,450,30,"",20,Secondary,false,TextAlignmentOptions.Center);
         c.Departure=Label("Departure local time",c.Panel,26,192,220,38,"",28,Ink,true);
         c.Arrival=Label("Arrival local time",c.Panel,650,192,230,38,"",28,Ink,true,TextAlignmentOptions.TopRight);
         c.Departure.enableAutoSizing=c.Arrival.enableAutoSizing=true; c.Departure.fontSizeMin=c.Arrival.fontSizeMin=21; c.Departure.fontSizeMax=c.Arrival.fontSizeMax=28;
-        c.From=Label("Origin airport",c.Panel,26,237,150,26,"",19,Muted,false);
-        c.To=Label("Destination airport",c.Panel,730,237,150,26,"",19,Muted,false,TextAlignmentOptions.TopRight);
+        c.From=Label("Origin airport",c.Panel,26,237,150,28,"",20,Secondary,false);
+        c.To=Label("Destination airport",c.Panel,730,237,150,28,"",20,Secondary,false,TextAlignmentOptions.TopRight);
         c.Timeline=NewRect("Route timeline",c.Panel); c.Timeline.anchorMin=c.Timeline.anchorMax=c.Timeline.pivot=Vector2.up;
         c.Timeline.anchoredPosition=new Vector2(230,-192); c.Timeline.sizeDelta=new Vector2(420,78);
-        c.Details=Label("Details",c.Panel,26,285,850,70,"",18,Muted,false);
+        c.Details=Label("Details",c.Panel,26,285,850,70,"",19,Secondary,false);
         c.FlightDetails=Link("Flight details",c.Panel,696,78,184,44,()=>OpenFlight(c==departureCard?outbound:inbound));
         DropdownChevron.Attach(c.FlightDetails).PointRight();
         Link("Edit flight",c.Panel,576,20,144,44,editFlight); Link("Edit seats",c.Panel,736,20,144,44,editSeats);
-        c.Rules=Label("Basic fare rules",c.Panel,26,386,850,72,"",17,Muted,false);
+        c.Rules=Label("Basic fare rules",c.Panel,26,386,850,72,"",18,Secondary,false);
         c.FareRules=Link("Fare rules",c.Panel,696,128,184,44,()=>OpenFare(c==departureCard?outbound:inbound));
         DropdownChevron.Attach(c.FareRules).PointRight(); return c;
     }
@@ -177,9 +177,9 @@ public sealed class TripReviewPage : MonoBehaviour
         for(int i=0;i<flight.Layovers.Count;i++)
         {
             var stop=flight.Layovers[i];float x=(i+1)*404f/segments.Count-64;
-            Label("Connection "+i,c.Timeline,x,36,144,42,stop.AirportCode+"\n"+FlightResultsPage.DurationLabel(stop.DurationMinutes)+" layover",15,Muted,false,TextAlignmentOptions.Center);
+            Label("Connection "+i,c.Timeline,x,36,144,48,stop.AirportCode+"\n"+FlightResultsPage.DurationLabel(stop.DurationMinutes)+" layover",17,Secondary,false,TextAlignmentOptions.Center);
         }
-        c.Details.text=flight.CarrierLabel+$" · ${booking.FarePerTraveler:N0} per adult · Leg total ${booking.EstimatedTotal:N0}\n"+string.Join("\n",segments.Select((s,i)=>s.OriginCode+" → "+s.DestinationCode+" · "+s.Airline+" "+s.FlightNumber+" · "+string.Join(" · ",booking.SeatsForSegment(i).Select((seat,t)=>"Seat "+seat))));
+        c.Details.text="<b>"+flight.CarrierLabel+$" · ${booking.FarePerTraveler:N0} per adult · Leg total ${booking.EstimatedTotal:N0}</b>\n"+string.Join("\n",segments.Select((s,i)=>s.OriginCode+" → "+s.DestinationCode+" · "+s.Airline+" "+s.FlightNumber+" · "+string.Join(" · ",booking.SeatsForSegment(i).Select((seat,t)=>"Seat "+seat))));
         if(c.Details.font==null)c.Details.font=TMP_Settings.defaultFontAsset;
         float body=Mathf.Max(58,c.Details.GetPreferredValues(c.Details.text,850,0).y+10);
         c.Details.rectTransform.sizeDelta=new Vector2(850,body);
@@ -187,7 +187,9 @@ public sealed class TripReviewPage : MonoBehaviour
         c.Rules.rectTransform.anchoredPosition=new Vector2(26,-footer);
         var rules=ReviewFareRules.For(booking.Cabin);
         c.Rules.text=rules.RefundLabel+" · "+rules.ChangeLabel+"\n"+flight.Baggage.Summary+"\nIllustrative fare rules; not airline policies.";
-        float height=footer+90;
+        if(c.Rules.font==null)c.Rules.font=TMP_Settings.defaultFontAsset;
+        float rulesHeight=Mathf.Max(72,c.Rules.GetPreferredValues(c.Rules.text,850,0).y+8);c.Rules.rectTransform.sizeDelta=new Vector2(850,rulesHeight);
+        float height=footer+rulesHeight+24;
         ((RectTransform)c.Panel.parent).sizeDelta=new Vector2(910,height);c.Panel.sizeDelta=new Vector2(907,height-3);
         return height;
     }
@@ -198,13 +200,15 @@ public sealed class TripReviewPage : MonoBehaviour
         drawer=style.Panel("Review side panel",rect,828,16,690,898);
         var edge=(RectTransform)drawer.parent;edge.anchorMin=new Vector2(1,0);edge.anchorMax=Vector2.one;edge.pivot=new Vector2(1,1);edge.offsetMin=new Vector2(-708,16);edge.offsetMax=new Vector2(-18,-16);
         drawer.anchorMin=Vector2.zero;drawer.anchorMax=Vector2.one;drawer.offsetMin=Vector2.one*1.5f;drawer.offsetMax=Vector2.one*-1.5f;
-        drawerTitle=Label("Panel title",drawer,30,24,550,44,"",30,Ink,true);
-        Control("Close review details",drawer,610,24,48,44,CloseDrawer).GetComponentInChildren<TMP_Text>().text="×";
-        drawerContext=Label("Panel context",drawer,30,86,620,80,"",20,Ink,false);
-        changesTab=Control("Changes & cancellations",drawer,30,180,370,44,()=>ShowFareTab(false));
-        baggageTab=Control("Baggage",drawer,416,180,242,44,()=>ShowFareTab(true));
+        drawerTitle=Label("Panel title",drawer,30,24,500,44,"",30,Ink,true);
+        Control("Close review details",drawer,548,24,110,44,CloseDrawer).GetComponentInChildren<TMP_Text>().text="Close";
+        // Same pale summary box as Flight details, so all three panels share one look.
+        style.Shape("Panel context box",drawer,30,84,628,98,PaleBlue,2);
+        drawerContext=Label("Panel context",drawer,52,100,584,70,"",20,Ink,false);
+        changesTab=Control("Changes & cancellations",drawer,30,198,370,44,()=>ShowFareTab(false));
+        baggageTab=Control("Baggage",drawer,416,198,242,44,()=>ShowFareTab(true));
         var view=style.Shape("Panel scroll",drawer,30,244,628,560,Color.clear);view.GetComponent<Image>().raycastTarget=true;
-        view.anchorMin=Vector2.zero;view.anchorMax=Vector2.one;view.offsetMin=new Vector2(30,92);view.offsetMax=new Vector2(-30,-244);
+        view.anchorMin=Vector2.zero;view.anchorMax=Vector2.one;view.offsetMin=new Vector2(30,92);view.offsetMax=new Vector2(-30,-262);
         drawerScroll=MakeScroll(view,"Panel content",out drawerContent);
         drawerBody=Label("Panel text",drawerContent,0,0,594,560,"",20,Ink,false);
         Control("Close panel",drawer,30,0,628,48,CloseDrawer);
@@ -216,10 +220,10 @@ public sealed class TripReviewPage : MonoBehaviour
     {
         if(booking==null)return;drawerBooking=booking;overlay.SetActive(true);overlay.transform.SetAsLastSibling();
         drawerTitle.text=fare?"Fare rules":"Flight details";
-        drawerContext.text=City(booking.Flight.Segments.First().OriginCode)+" ("+booking.Flight.Segments.First().OriginCode+") → "+City(booking.Flight.Segments.Last().DestinationCode)+" ("+booking.Flight.Segments.Last().DestinationCode+")\n"+
-            booking.DepartureDate.ToString("ddd, MMM d, yyyy",CultureInfo.InvariantCulture)+" · "+FlightResultsPage.DurationLabel(booking.Flight.DurationMinutes)+" total · "+booking.Cabin;
+        drawerContext.text="<b>"+City(booking.Flight.Segments.First().OriginCode)+" ("+booking.Flight.Segments.First().OriginCode+") → "+City(booking.Flight.Segments.Last().DestinationCode)+" ("+booking.Flight.Segments.Last().DestinationCode+")</b>\n<color=#475569>"+
+            booking.DepartureDate.ToString("ddd, MMM d, yyyy",CultureInfo.InvariantCulture)+" · "+FlightResultsPage.DurationLabel(booking.Flight.DurationMinutes)+" total · "+booking.Cabin+"</color>";
         changesTab.gameObject.SetActive(fare);baggageTab.gameObject.SetActive(fare);
-        drawerScroll.GetComponent<RectTransform>().offsetMax=new Vector2(-30,fare?-244:-186);
+        drawerScroll.GetComponent<RectTransform>().offsetMax=new Vector2(-30,fare?-262:-200);
     }
     void OpenFlight(SeatSelectionPage.Booking booking)
     {
@@ -227,7 +231,7 @@ public sealed class TripReviewPage : MonoBehaviour
         drawerBody.gameObject.SetActive(false);
         if(structuredDetails!=null){structuredDetails.gameObject.SetActive(false);Destroy(structuredDetails.gameObject);}
         structuredDetails=NewRect("Structured flight details",drawerContent);structuredDetails.anchorMin=Vector2.up;structuredDetails.anchorMax=Vector2.one;structuredDetails.pivot=Vector2.up;
-        float height=ItineraryDetailsView.Build(style,structuredDetails,594,booking.Flight,booking.Cabin,booking.FarePerTraveler,booking.PassengerCount,booking.SegmentSeats,booking.Passengers);
+        float height=ItineraryDetailsView.Build(style,structuredDetails,594,booking.Flight,booking.Cabin,booking.FarePerTraveler,booking.PassengerCount,booking.SegmentSeats,booking.Passengers,routeInTitle:true);
         drawerContent.sizeDelta=new Vector2(0,Mathf.Max(drawerScroll.viewport.rect.height,height));drawerScroll.verticalNormalizedPosition=1;
     }
 
@@ -236,19 +240,35 @@ public sealed class TripReviewPage : MonoBehaviour
     {
         var rule=ReviewFareRules.For(drawerBooking.Cabin);
         changesTab.GetComponent<Image>().color=baggage?Color.white:PaleBlue;baggageTab.GetComponent<Image>().color=baggage?PaleBlue:Color.white;
-        SetDrawerText(baggage ? "<b>Baggage allowance</b>\n\n"+drawerBooking.Flight.Baggage.Summary+"\n\n"+FlightResultsPage.BaggageAllowance.PolicyNote+
-            "\n\nOptional checked bags are not purchased on this page and are excluded from your total.\n\nDemo fare rules; not actual airline policies." :
-            "<b>Changes</b>\n\n"+rule.ChangeDescription+"\n\n<b>Cancellations</b>\n\n"+rule.RefundDescription+
-            "\n\n<b>24-hour cancellation</b>\n\nCancel within 24 hours of booking for a full refund under this illustrative policy. No refund processing is implemented.\n\n"+
-            "These are generalized demo fare rules for "+drawerBooking.Cabin+", not airline policies. These rules apply to the travelers and shared cabin in this booking.");
+        if(baggage) SetDrawerSections(
+            ("Baggage allowance",drawerBooking.Flight.Baggage.Summary),
+            ("Optional bags",FlightResultsPage.BaggageAllowance.PolicyNote+"\n\nOptional checked bags are not purchased on this page and are excluded from your total."),
+            ("About these rules","Demo fare rules; not actual airline policies."));
+        else SetDrawerSections(
+            ("Changes",rule.ChangeDescription),
+            ("Cancellations",rule.RefundDescription),
+            ("24-hour cancellation","Cancel within 24 hours of booking for a full refund under this illustrative policy. No refund processing is implemented."),
+            ("About these rules","These are generalized demo fare rules for "+drawerBooking.Cabin+", not airline policies. These rules apply to the travelers and shared cabin in this booking."));
     }
-    void SetDrawerText(string value)
+    // Fare rules and baggage use the same card look as Flight details: bold heading, readable body text.
+    void SetDrawerSections(params (string heading,string body)[] sections)
     {
-        if(structuredDetails!=null){structuredDetails.gameObject.SetActive(false);Destroy(structuredDetails.gameObject);structuredDetails=null;}
-        drawerBody.gameObject.SetActive(true);
-        drawerBody.text=value;if(drawerBody.font==null)drawerBody.font=TMP_Settings.defaultFontAsset;
-        float height=drawerBody.GetPreferredValues(value,594,0).y+24;
-        drawerBody.rectTransform.sizeDelta=new Vector2(594,height);drawerContent.sizeDelta=new Vector2(0,Mathf.Max(drawerScroll.viewport.rect.height,height));drawerScroll.verticalNormalizedPosition=1;
+        if(structuredDetails!=null){structuredDetails.gameObject.SetActive(false);Destroy(structuredDetails.gameObject);}
+        drawerBody.gameObject.SetActive(false);
+        structuredDetails=NewRect("Structured fare details",drawerContent);structuredDetails.anchorMin=Vector2.up;structuredDetails.anchorMax=Vector2.one;structuredDetails.pivot=Vector2.up;
+        float y=0;
+        foreach(var (heading,body) in sections)
+        {
+            var card=style.Panel("Section · "+heading,structuredDetails,0,y,594,200);
+            Label("Section heading",card,24,18,546,30,heading,23,Ink,true);
+            var text=Label("Section text",card,24,58,546,60,body,20,Secondary,false);
+            if(text.font==null)text.font=TMP_Settings.defaultFontAsset;
+            float bodyHeight=text.GetPreferredValues(body,546,0).y+6;text.rectTransform.sizeDelta=new Vector2(546,bodyHeight);
+            float cardHeight=58+bodyHeight+22;((RectTransform)card.parent).sizeDelta=new Vector2(594,cardHeight);card.sizeDelta=new Vector2(591,cardHeight-3);
+            y+=cardHeight+18;
+        }
+        structuredDetails.sizeDelta=new Vector2(0,y);
+        drawerContent.sizeDelta=new Vector2(0,Mathf.Max(drawerScroll.viewport.rect.height,y));drawerScroll.verticalNormalizedPosition=1;
     }
     void CloseDrawer() { if(overlay!=null)overlay.SetActive(false); }
     void OnDisable()=>CloseDrawer();

@@ -103,7 +103,7 @@ public sealed class FlightResultsPage : MonoBehaviour
             TravelDate=travelDate.Date;
             int seed=number.Sum(c=>(int)c);
             AircraftType=DurationMinutes>=480?"Boeing 787-9":seed%2==0?"Airbus A320":"Boeing 737-800";
-            DepartureTerminal="Terminal "+(seed%3+1)+" (demo)"; ArrivalTerminal="Terminal "+((seed+1)%3+1)+" (demo)";
+            DepartureTerminal="Terminal "+(seed%3+1); ArrivalTerminal="Terminal "+((seed+1)%3+1);
             var amenities=new List<string>{seed%3==0?"Wi-Fi unavailable":"Wi-Fi available"};
             if(DurationMinutes>=180)amenities.Add("Meal service");
             if(DurationMinutes>=120)amenities.Add("Power outlets");
@@ -703,11 +703,11 @@ public sealed class FlightResultsPage : MonoBehaviour
         detailsStyle=style;
         detailsOverlay=CreateRect("Flight details overlay",transform); detailsOverlay.anchorMax=Vector2.one;
         var shade=detailsOverlay.gameObject.AddComponent<Image>(); shade.color=new Color(0.04f,.08f,.15f,.5f);
-        var panel=style.Panel("Flight itinerary details",detailsOverlay,238,100,1060,740);
-        detailsTitle=Text("Details title",panel,32,24,800,44,"",28,Ink,true,TextAlignmentOptions.Left);
-        style.Control("Close flight details",panel,910,26,110,40,"Close",PaleBlue,Blue,19,2)
+        var panel=style.Panel("Flight itinerary details",detailsOverlay,150,100,1240,740);
+        detailsTitle=Text("Details title",panel,32,24,1020,44,"",28,Ink,true,TextAlignmentOptions.Left);
+        style.Control("Close flight details",panel,1090,26,110,40,"Close",PaleBlue,Blue,19,2)
             .onClick.AddListener(()=>detailsOverlay.gameObject.SetActive(false));
-        var root=style.Shape("Details scroll",panel,32,92,996,616,Color.clear);root.GetComponent<Image>().raycastTarget=true;
+        var root=style.Shape("Details scroll",panel,32,92,1176,616,Color.clear);root.GetComponent<Image>().raycastTarget=true;
         var viewport=CreateRect("Viewport",root);viewport.anchorMax=Vector2.one;viewport.offsetMax=new Vector2(-20,0);viewport.gameObject.AddComponent<RectMask2D>();
         detailsContent=CreateRect("Itinerary sections",viewport);detailsContent.anchorMin=Vector2.up;detailsContent.anchorMax=Vector2.one;detailsContent.pivot=Vector2.up;
         detailsScroll=root.gameObject.AddComponent<ScrollRect>();detailsScroll.viewport=viewport;detailsScroll.content=detailsContent;detailsScroll.horizontal=false;detailsScroll.movementType=ScrollRect.MovementType.Clamped;detailsScroll.scrollSensitivity=50;
@@ -723,7 +723,7 @@ public sealed class FlightResultsPage : MonoBehaviour
         CloseMenu();
         detailsTitle.text=flight.CarrierLabel+" · "+flight.Segments[0].OriginCode+" → "+flight.Segments.Last().DestinationCode;
         ItineraryDetailsView.Clear(detailsContent);
-        ItineraryDetailsView.Build(detailsStyle,detailsContent,972,flight,CabinClass,FareFor(flight),passengers,null,party);
+        ItineraryDetailsView.Build(detailsStyle,detailsContent,1152,flight,CabinClass,FareFor(flight),passengers,null,party,routeInTitle:true);
         detailsScroll.verticalNormalizedPosition=1;
         detailsOverlay.SetAsLastSibling(); detailsOverlay.gameObject.SetActive(true);
     }
