@@ -30,6 +30,18 @@ public sealed class TravelerDetailsForm : MonoBehaviour
         public bool Expanded;
         public int Index;
     }
+    // Fills traveler 1 from the name saved in Profile ("Jane Mary Doe" -> first "Jane Mary", last "Doe").
+    // Only when both name fields are still empty, so typed or saved names are never overwritten.
+    private void PrefillFirstTravelerFromProfile()
+    {
+        string profileName=TravelApp.TravelAppRuntime.Instance?.Services?.Accounts.Current?.displayName?.Trim();
+        if(string.IsNullOrEmpty(profileName) || party.travelers.Count==0)return;
+        var first=party.travelers[0];
+        if(!string.IsNullOrWhiteSpace(first.firstName) || !string.IsNullOrWhiteSpace(first.lastName))return;
+        int split=profileName.LastIndexOf(' ');
+        if(split<0)first.firstName=profileName;
+        else{first.firstName=profileName.Substring(0,split).Trim();first.lastName=profileName.Substring(split+1).Trim();}
+    }
     public void Bind(DateSelectionPage theme,PassengerParty passengers,Action<float> onResize)
     {
         resized=onResize;
@@ -37,6 +49,7 @@ public sealed class TravelerDetailsForm : MonoBehaviour
         foreach(Transform child in transform){child.gameObject.SetActive(false);Destroy(child.gameObject);}
         rows.Clear();fields.Clear();party=passengers;signature=party.SeatSignature;style=theme;
         if(string.IsNullOrWhiteSpace(party.email))party.email=TravelApp.TravelAppRuntime.Instance?.Services?.Accounts.Email??"";
+        PrefillFirstTravelerFromProfile();
         Text("Traveler heading",transform,24,6,850,36,"Traveler details",26,Ink,true,TextAlignmentOptions.Left);
         Text("Traveler guidance",transform,24,48,850,34,"Add names and a primary contact before payment. You can save an unfinished draft.",17,Muted,false,TextAlignmentOptions.Left);
         for(int i=0;i<party.Count;i++)

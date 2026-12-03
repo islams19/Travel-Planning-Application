@@ -112,6 +112,10 @@ public sealed class PaymentPlaceholderPage : MonoBehaviour
         pay.GetComponentInChildren<TMP_Text>().text = $"Pay ${booking.EstimatedTotal:N0}";
         error.text = "";
         pay.interactable = !ReferenceEquals(submittedBooking, booking);
+        // Prefill the cardholder with the name saved in Profile; the user can still edit it.
+        string profileName = TravelApp.TravelAppRuntime.Instance?.Services?.Accounts.Current?.displayName;
+        if (string.IsNullOrWhiteSpace(nameInput.text) && !string.IsNullOrWhiteSpace(profileName))
+            nameInput.SetTextWithoutNotify(profileName.Trim());
     }
 
     private void Submit()
